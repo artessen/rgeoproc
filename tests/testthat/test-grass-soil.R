@@ -72,7 +72,28 @@ test_that("raster_depressions measures a known closed depression", {
   expect_equal(res$area_m2, 25 * 100)
 })
 
-test_that("hazard_pluvial_flood runs, conserves mass and is reproducible", {
+test_that("hazard_pluvial_flood reaches a Manning-consistent steady state", {
+  skip_if_no_grass()
+  # Uniform plane, 100 m wide x 300 m long, slope 0.02 draining south
+  r <- terra::rast(nrows = 30, ncols = 10, xmin = 0, xmax = 100, ymin = 0, ymax = 300, crs = "EPSG:3035")
+  terra::values(r) <- terra::xyFromCell(r, seq_len(terra::ncell(r)))[, 2] * 0.02
+  dem <- tempfile(fileext = ".tif")
+  terra::writeRaster(r, dem)
+  out <- hazard_pluvial_flood(dem, rain = 60, duration = 240, out_dir = tempfile(), prefix = "p",
+                              manning = 0.05, output_step = 2, nwalkers = 600000, seed = 1)
+  expect_true(attr(out, "steady_state"))
+  q <- terra::rast(out[["discharge_max"]])
+  h <- terra::rast(out[["depth_max"]])
+  # Second-last row (centre 15 m above the outlet), interior columns only
+  cells <- terra::cellFromRowColCombine(q, 29, 3:8)
+  q29 <- mean(q[cells][, 1])
+  h29 <- mean(h[cells][, 1])
+  rain <- 60 / 1000 / 3600
+  expect_equal(q29, rain * 285 * 10, tolerance = 0.25)                 # continuity
+  expect_equal(h29, (q29 / 10 * 0.05 / sqrt(0.02))^0.6, tolerance = 0.03)  # Manning
+})
+
+test_that("hazard_pluvial_flood is reproducible and handles zero runoff", {
   skip_if_no_grass()
   r <- terra::rast(nrows = 30, ncols = 30, xmin = 0, xmax = 300, ymin = 0, ymax = 300, crs = "EPSG:3035")
   xy <- terra::xyFromCell(r, seq_len(terra::ncell(r)))
@@ -80,46 +101,31 @@ test_that("hazard_pluvial_flood runs, conserves mass and is reproducible", {
   dem <- tempfile(fileext = ".tif")
   terra::writeRaster(r, dem)
   run <- function(d) {
-    hazard_pluvial_flood(dem, rain = 100, duration = 10, out_dir = d, prefix = "t",
+    hazard_pluvial_flood(dem, rain = 100, duration = 60, out_dir = d, prefix = "t",
                          output_step = 5, nwalkers = 20000, save_series = TRUE, seed = 7)
   }
-  d1 <- tempfile(); d2 <- tempfile()
-  out1 <- suppressWarnings(run(d1))
-  out2 <- suppressWarnings(run(d2))
+  out1 <- run(tempfile())
+  out2 <- run(tempfile())
   expect_true(all(file.exists(out1)))
   dmax <- terra::rast(out1[["depth_max"]])
   expect_gt(terra::global(dmax, "max", na.rm = TRUE)[[1]], 0)
   expect_gte(terra::global(terra::rast(out1[["velocity_max"]]), "min", na.rm = TRUE)[[1]], 0)
-  # Known issue (see ?hazard_pluvial_flood): with GRASS 8.4.2 the stored water
-  # exceeds the rain fallen, so the mass-balance check is reported, not enforced.
-  first <- terra::rast(out1[grepl("_depth_[0-9]+min", out1)][1])
-  stored <- terra::global(first, "sum", na.rm = TRUE)[[1]] * 100
-  minute <- as.integer(sub(".*_depth_([0-9]+)min.*", "\\1", out1[grepl("_depth_[0-9]+min", out1)][1]))
-  rain_m3 <- 100 / 1000 * minute / 60 * 300 * 300
-  if (stored > rain_m3) {
-    message("Known issue: SIMWE stored ", round(stored), " m3 at minute ", minute, " for ", round(rain_m3), " m3 of rain.")
-  }
-  # Same seed, same result
   expect_equal(terra::values(dmax), terra::values(terra::rast(out2[["depth_max"]])))
-  # Infiltration at the rain rate leaves no runoff
-  d3 <- tempfile()
-  expect_warning(out3 <- hazard_pluvial_flood(dem, rain = 50, duration = 10, out_dir = d3, prefix = "i",
+  expect_warning(out3 <- hazard_pluvial_flood(dem, rain = 50, duration = 10, out_dir = tempfile(), prefix = "i",
                                               infiltration = 50, output_step = 5, nwalkers = 5000),
                  "no runoff")
   expect_equal(terra::global(terra::rast(out3[["depth_max"]]), "max", na.rm = TRUE)[[1]], 0)
 })
 
-test_that("hazard_pluvial_flood warns when GRASS stops early", {
+test_that("hazard_pluvial_flood warns when steady state is not reached", {
   skip_if_no_grass()
-  r <- terra::rast(nrows = 20, ncols = 20, xmin = 0, xmax = 200, ymin = 0, ymax = 200, crs = "EPSG:3035")
-  terra::values(r) <- terra::xyFromCell(r, seq_len(terra::ncell(r)))[, 2] * 0.02
+  r <- terra::rast(nrows = 40, ncols = 10, xmin = 0, xmax = 100, ymin = 0, ymax = 400, crs = "EPSG:3035")
+  terra::values(r) <- terra::xyFromCell(r, seq_len(terra::ncell(r)))[, 2] * 0.001
   dem <- tempfile(fileext = ".tif")
   terra::writeRaster(r, dem)
-  msgs <- character(0)
-  withCallingHandlers(
-    hazard_pluvial_flood(dem, rain = 50, duration = 40, out_dir = tempfile(), output_step = 10, nwalkers = 2000),
-    warning = function(w) { msgs <<- c(msgs, conditionMessage(w)); invokeRestart("muffleWarning") })
-  # Either GRASS simulates the full period, or the shortfall is reported
-  short <- grepl("only up to minute", msgs)
-  expect_true(any(short) || !any(grepl("only up to", msgs)))
+  # Slow flow (slope 0.001, n = 0.2) over 400 m takes far longer than 30 SIMWE minutes
+  expect_warning(out <- hazard_pluvial_flood(dem, rain = 50, duration = 30, out_dir = tempfile(),
+                                             output_step = 5, nwalkers = 5000, manning = 0.2),
+                 "steady state is not confirmed")
+  expect_false(attr(out, "steady_state"))
 })

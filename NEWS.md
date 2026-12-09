@@ -1,3 +1,8 @@
+# rgeoproc 0.2.1
+
+- Fixed: vector files are read with `sf::st_read()` instead of `sf::read_sf()`, which needs the 'tibble' package that sf only suggests. 0.2.0 failed on clean installations (all CI jobs failed building the vignette).
+- `hazard_pluvial_flood()` is reframed as a steady-state tool. The 0.2.0 "mass-balance failure" was traced to how SIMWE works: it accumulates the Manning flux \(h^{5/3}\), moves walkers at the velocity of 1 m deep flow and labels each iteration as four time steps, so its approach to steady state is not a physical hydrograph, while the steady state is consistent with continuity and Manning. The function now returns `steady_state` and `last_minute` attributes, warns when the run ends before steady state, gives a clearer error when the run is too short to write any output, and no longer warns on every session. See ROADMAP.md, section 4.
+
 # rgeoproc 0.2.0
 
 ## New functions
@@ -8,7 +13,7 @@
 - `risk_ead()`: expected annual damage by trapezoidal integration over annual exceedance probability, with explicit tail options (`tail`, `p_zero`).
 - `vector_line_density()`: line length or density per cell (e.g. roads).
 - `raster_depressions()`: depth and volume of closed depressions (GRASS `r.fill.dir`).
-- `hazard_pluvial_flood()` (experimental): surface-water flooding with GRASS `r.sim.water`, writing maximum depth, discharge and derived velocity. It fails a mass-balance check with GRASS 8.4.2 and is not validated; see its help page.
+- `hazard_pluvial_flood()`: surface-water flooding with GRASS `r.sim.water`, writing maximum depth, discharge and derived velocity (released as experimental; see 0.2.1).
 - `raster_from_wms()`: tiled download of a WMS layer to GeoTIFF through GDAL, with correct axis order for WMS 1.3.0.
 
 ## Changes

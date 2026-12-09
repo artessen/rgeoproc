@@ -21,7 +21,7 @@ Documentation: https://artessen.github.io/rgeoproc/ (reference and the "Getting 
 |---|---|
 | Raster, GDAL | `raster_compress`, `raster_assign_crs`, `raster_reproject`, `raster_align`, `raster_rescale`, `raster_mosaic`, `raster_to_xyz`, `raster_from_wms` |
 | Raster, terra | `raster_clip`, `raster_calc`, `raster_overlay`, `raster_reclassify`, `raster_rasterize`, `raster_fill_gaps`, `raster_value_to_nodata`, `raster_nodata_to_value`, `raster_mask_binary`, `raster_polygonize`, `raster_tiles`, `raster_centroids`, `raster_grid` |
-| Raster, GRASS GIS | `raster_watershed`, `raster_from_contours`, `raster_depressions`, `hazard_pluvial_flood` (experimental) |
+| Raster, GRASS GIS | `raster_watershed`, `raster_from_contours`, `raster_depressions`, `hazard_pluvial_flood` (steady state) |
 | Interpolation | `interp_points_to_raster`, `interp_raster_to_points` |
 | Vector | `vector_zonal_stats`, `vector_fix_geometry`, `vector_fill_missing`, `vector_ring`, `vector_reproject`, `vector_line_density` |
 | NetCDF | `nc_time`, `nc_clip`, `nc_zonal_stats`, `nc_zonal_stats_cdo`, `nc_aggregate_time`, `nc_block_maxima`, `nc_stations_to_grid`, `griddata_to_nc` |
