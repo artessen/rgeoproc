@@ -49,6 +49,13 @@ test_that("soil_green_ampt assigns class parameters", {
   outs <- soil_green_ampt(clay, sand, silt, file.path(tempdir(), "ga"), overwrite = TRUE)
   k <- as.vector(terra::values(terra::rast(outs[1])))
   expect_equal(k, c(11.78, 0.34), tolerance = 1e-6)
+  # Pure silt takes the silt loam values
+  outs2 <- soil_green_ampt(make_raster(nrows = 1, ncols = 1, values = 5),
+                           make_raster(nrows = 1, ncols = 1, values = 5),
+                           make_raster(nrows = 1, ncols = 1, values = 90),
+                           file.path(tempdir(), "gs"), overwrite = TRUE)
+  got <- vapply(outs2, function(o) terra::values(terra::rast(o))[1], numeric(1))
+  expect_equal(unname(got), c(0.65, 16.68, 0.486), tolerance = 1e-6)
   expect_error(soil_green_ampt(make_raster(values = rep(0.2, 600)), make_raster(values = rep(0.4, 600)),
                                make_raster(values = rep(0.4, 600)), file.path(tempdir(), "gb")),
                "fractions")
