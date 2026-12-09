@@ -60,9 +60,9 @@ hazard_depth_velocity <- function(depth,
 #'
 #' The parameter table follows the texture-class values commonly attributed to
 #' Rawls et al. (1983), in which conductivity is in cm/h and suction head in
-#' cm. Check the units against that source before use: see the package
-#' `PORTING.md` for open questions on this table. All three rasters are held
-#' in memory.
+#' cm. That table has no silt class, so silt takes the silt loam values. Check
+#' the units against that source before use: see the package `PORTING.md`
+#' for the open question on units. All three rasters are held in memory.
 #'
 #' @param clay,sand,silt Paths to rasters on the same grid with clay, sand and
 #'   silt content in percent (0 to 100). Each cell is rounded and adjusted to
@@ -102,9 +102,10 @@ soil_green_ampt <- function(clay,
   }
   tex <- as.data.frame(tex)
   # USDA.TT class order: Cl SiCl SaCl ClLo SiClLo SaClLo Lo SiLo SaLo Si LoSa Sa
-  kappa <- c(0.03, 0.05, 0.06, 0.10, 0.10, 0.15, 0.34, 0.65, 1.09, 11.78, 2.99, 11.78)
-  psi <- c(31.63, 29.22, 23.90, 20.88, 27.30, 21.85, 8.89, 16.68, 11.01, 4.95, 6.13, 4.95)
-  theta <- c(0.385, 0.423, 0.321, 0.309, 0.432, 0.330, 0.434, 0.486, 0.412, 0.417, 0.401, 0.417)
+  # The source table has no silt class: silt (Si) takes the silt loam values.
+  kappa <- c(0.03, 0.05, 0.06, 0.10, 0.10, 0.15, 0.34, 0.65, 1.09, 0.65, 2.99, 11.78)
+  psi <- c(31.63, 29.22, 23.90, 20.88, 27.30, 21.85, 8.89, 16.68, 11.01, 16.68, 6.13, 4.95)
+  theta <- c(0.385, 0.423, 0.321, 0.309, 0.432, 0.330, 0.434, 0.486, 0.412, 0.486, 0.401, 0.417)
   m <- soiltexture::TT.points.in.classes(tri.data = tex, class.sys = "USDA.TT")
   n <- rowSums(m)
   pars <- list(m %*% kappa / n, m %*% psi / n, m %*% theta / n)

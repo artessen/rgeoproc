@@ -42,9 +42,9 @@ Three GeoTIFFs are written:
 
 The parameter table follows the texture-class values commonly attributed to
 Rawls et al. (1983), in which conductivity is in cm/h and suction head in
-cm. Check the units against that source before use: see the package
-\code{PORTING.md} for open questions on this table. All three rasters are held
-in memory.
+cm. That table has no silt class, so silt takes the silt loam values. Check
+the units against that source before use: see the package \code{PORTING.md}
+for the open question on units. All three rasters are held in memory.
 }
 \references{
 Rawls, W. J., Brakensiek, D. L. and Miller, N.: Green-Ampt
