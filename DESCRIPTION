@@ -1,0 +1,43 @@
+Package: rgeoproc
+Type: Package
+Title: Geoprocessing Utilities for Large Raster, Vector and 'NetCDF' Files
+Version: 0.1.0
+Authors@R:
+    person("Arthur", "Hrast Essenfelder",
+           email = "38455491+artessen@users.noreply.github.com",
+           role = c("aut", "cre", "cph"))
+Description: File-to-file geoprocessing helpers for large geospatial datasets.
+    Raster operations (clip, align, reproject, resample, mosaic, overlay,
+    reclassify, rasterise, gap filling, tiling) are delegated to 'GDAL' through
+    'sf' and to 'terra', which process data block-wise without loading whole
+    files into memory. Vector helpers cover zonal statistics, geometry repair,
+    neighbourhood gap filling and buffer rings. 'NetCDF' helpers cover clipping,
+    zonal statistics, temporal aggregation and CF time decoding. Optional
+    wrappers call 'GRASS GIS' (watersheds, contour interpolation) and 'CDO'.
+License: MIT + file LICENSE
+URL: https://github.com/artessen/rgeoproc
+BugReports: https://github.com/artessen/rgeoproc/issues
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports:
+    sf (>= 1.0-12),
+    terra (>= 1.7-55),
+    tools,
+    parallel,
+    stats,
+    utils
+Suggests:
+    ape,
+    automap,
+    exactextractr,
+    gstat,
+    CFtime (>= 1.4),
+    ncdf4,
+    rgrass (>= 0.4-1),
+    soiltexture,
+    testthat (>= 3.0.0),
+    withr
+SystemRequirements: GDAL (>= 3.0), PROJ, GEOS; optional: GRASS GIS (>= 8.0), CDO
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
