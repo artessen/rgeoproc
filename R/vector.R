@@ -223,3 +223,55 @@ vector_reproject <- function(input,
   if (file.exists(output)) unlink(output)
   .gdal("vectortranslate", input, output, c("-t_srs", crs), verbose)
 }
+
+#' Line length or density per raster cell
+#'
+#' Rasterises a line layer (e.g. roads, rivers, power lines) as the total
+#' line length within each cell, or as a density per km\eqn{^2}. The grid is
+#' taken from `ref`, or built over the lines with resolution `res`.
+#'
+#' @param lines Line layer (path or `sf`).
+#' @param output Output GeoTIFF path.
+#' @param ref Optional reference raster defining the grid; lines are
+#'   reprojected to its CRS.
+#' @param res Cell size, in CRS units, when `ref` is `NULL`. The layer must
+#'   then be in a projected CRS.
+#' @param density Logical. Return length per km\eqn{^2} (in `unit` per
+#'   km\eqn{^2}) instead of length per cell?
+#' @param unit Length unit: `"m"` (default) or `"km"`.
+#' @param layer Layer name for `lines`, if needed.
+#' @inheritParams raster_compress
+#' @return The output path, invisibly.
+#' @family vector
+#' @export
+vector_line_density <- function(lines,
+                                output,
+                                ref = NULL,
+                                res = NULL,
+                                density = FALSE,
+                                unit = c("m", "km"),
+                                layer = NULL,
+                                gdal_options = gdal_co(predictor = 3),
+                                overwrite = FALSE) {
+  unit <- match.arg(unit)
+  .check_output(output, overwrite)
+  v <- .read_vector(lines, layer)
+  if (!all(sf::st_geometry_type(v) %in% c("LINESTRING", "MULTILINESTRING"))) {
+    stop("'lines' must be a LINESTRING or MULTILINESTRING layer.", call. = FALSE)
+  }
+  if (!is.null(ref)) {
+    tmpl <- terra::rast(.as_rast(ref))
+    v <- .match_crs(v, tmpl)
+  } else {
+    if (is.null(res)) stop("Provide either 'ref' or 'res'.", call. = FALSE)
+    if (isTRUE(sf::st_is_longlat(v))) stop("Use a projected CRS when building the grid from 'res'.", call. = FALSE)
+    vv <- terra::vect(v)
+    # Pad by half a cell so that horizontal or vertical lines still span a grid.
+    tmpl <- terra::rast(terra::extend(terra::ext(vv), res / 2), resolution = res, crs = terra::crs(vv))
+  }
+  # Processing...
+  out <- terra::rasterizeGeom(terra::vect(v), tmpl, fun = "length", unit = unit)
+  if (density) out <- out / terra::cellSize(tmpl, unit = "km")
+  names(out) <- if (density) paste0("length_", unit, "_per_km2") else paste0("length_", unit)
+  .write_rast(out, output, gdal_options, datatype = "FLT4S", overwrite = overwrite)
+}

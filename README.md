@@ -11,18 +11,21 @@ rgeoproc collects helpers for the routine steps of geospatial pipelines (clippin
 remotes::install_github("artessen/rgeoproc")
 ```
 
-Required: R >= 4.1 with `sf` and `terra` (GDAL >= 3, PROJ, GEOS). Optional packages are only needed by the functions that use them: `exactextractr` (zonal statistics), `ncdf4` and `CFtime` (NetCDF writing and CF calendars), `gstat` and `automap` (interpolation), `rgrass` plus GRASS GIS >= 8 (watersheds, contour interpolation), `soiltexture` (Green-Ampt parameters), `ape` (Moran's I). The CDO command-line tool is needed by `nc_zonal_stats_cdo()` only.
+Required: R >= 4.1 with `sf` and `terra` (GDAL >= 3, PROJ, GEOS). Optional packages are only needed by the functions that use them: `exactextractr` (zonal statistics), `ncdf4` and `CFtime` (NetCDF writing and CF calendars), `lmom` and `extRemes` (GEV fitting), `gstat` and `automap` (interpolation), `rgrass` plus GRASS GIS >= 8 (watersheds, depressions, surface-water flooding, contour interpolation), `soiltexture` (Green-Ampt parameters), `ape` (Moran's I). The CDO command-line tool is needed by `nc_zonal_stats_cdo()` only.
+
+Documentation: https://artessen.github.io/rgeoproc/ (reference and the "Getting started" vignette).
 
 ## Functions
 
 | Family | Functions |
 |---|---|
-| Raster, GDAL | `raster_compress`, `raster_assign_crs`, `raster_reproject`, `raster_align`, `raster_rescale`, `raster_mosaic`, `raster_to_xyz` |
+| Raster, GDAL | `raster_compress`, `raster_assign_crs`, `raster_reproject`, `raster_align`, `raster_rescale`, `raster_mosaic`, `raster_to_xyz`, `raster_from_wms` |
 | Raster, terra | `raster_clip`, `raster_calc`, `raster_overlay`, `raster_reclassify`, `raster_rasterize`, `raster_fill_gaps`, `raster_value_to_nodata`, `raster_nodata_to_value`, `raster_mask_binary`, `raster_polygonize`, `raster_tiles`, `raster_centroids`, `raster_grid` |
-| Raster, GRASS GIS | `raster_watershed`, `raster_from_contours` |
+| Raster, GRASS GIS | `raster_watershed`, `raster_from_contours`, `raster_depressions`, `hazard_pluvial_flood` (experimental) |
 | Interpolation | `interp_points_to_raster`, `interp_raster_to_points` |
-| Vector | `vector_zonal_stats`, `vector_fix_geometry`, `vector_fill_missing`, `vector_ring`, `vector_reproject` |
-| NetCDF | `nc_time`, `nc_clip`, `nc_zonal_stats`, `nc_zonal_stats_cdo`, `nc_aggregate_time`, `nc_stations_to_grid`, `griddata_to_nc` |
+| Vector | `vector_zonal_stats`, `vector_fix_geometry`, `vector_fill_missing`, `vector_ring`, `vector_reproject`, `vector_line_density` |
+| NetCDF | `nc_time`, `nc_clip`, `nc_zonal_stats`, `nc_zonal_stats_cdo`, `nc_aggregate_time`, `nc_block_maxima`, `nc_stations_to_grid`, `griddata_to_nc` |
+| Extremes and risk | `raster_return_levels`, `hazard_damage_wind`, `risk_ead` |
 | Hazard | `hazard_depth_velocity`, `soil_green_ampt` |
 | Helpers | `gdal_co` (default GeoTIFF creation options) |
 
@@ -44,7 +47,7 @@ nc_zonal_stats("regions.gpkg", "pr_monthly.nc", output = "pr_regions.csv", fun =
 
 ## Migrating from R_raster
 
-rgeoproc replaces the R_raster script collection. The legacy names (`fRasterClip()`, `fVectorZonalStats()`, `nctime_get()` and the rest) still work as deprecated wrappers that warn once per session and will be removed in 0.2.0; `?rgeoproc-deprecated` maps each one to its replacement. Behaviour changes and bugs fixed in the port are listed in [PORTING.md](PORTING.md), and functions not yet ported in [ROADMAP.md](ROADMAP.md).
+rgeoproc replaces the R_raster script collection. The legacy names (`fRasterClip()`, `fVectorZonalStats()`, `nctime_get()` and the rest) were deprecated in 0.1.0 and removed in 0.2.0. [PORTING.md](PORTING.md) maps each one to its replacement and lists the behaviour changes and bugs fixed in the port; [ROADMAP.md](ROADMAP.md) records how the later additions were assessed.
 
 ## Development and local copies
 

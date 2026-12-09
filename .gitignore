@@ -4,3 +4,5 @@
 .Ruserdata
 *.Rcheck/
 rgeoproc_*.tar.gz
+docs/
+inst/doc

@@ -29,6 +29,7 @@ extension.
 Other vector: 
 \code{\link{vector_fill_missing}()},
 \code{\link{vector_fix_geometry}()},
+\code{\link{vector_line_density}()},
 \code{\link{vector_ring}()},
 \code{\link{vector_zonal_stats}()}
 }

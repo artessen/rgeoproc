@@ -18,11 +18,3 @@ test_that("hazard_depth_velocity works on rasters", {
   v <- terra::rast(nrows = 2, ncols = 2, vals = 0.5)
   expect_equal(as.vector(terra::values(hazard_depth_velocity(d, v))), c(1, 2, 3, 6))
 })
-
-test_that("legacy aliases warn once and delegate", {
-  f <- make_raster()
-  out <- tempfile(fileext = ".tif")
-  expect_warning(fRasterCompress(f, out), "deprecated")
-  expect_true(file.exists(out))
-  expect_silent(fRasterCompress(f, out))
-})

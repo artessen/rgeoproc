@@ -9,6 +9,7 @@ raster_rescale(
   scale,
   output = NULL,
   method = "bilinear",
+  normalised_sum = FALSE,
   gdal_options = gdal_co(),
   overwrite = FALSE,
   verbose = FALSE
@@ -24,6 +25,9 @@ length-2 vector scales x and y separately.}
 
 \item{method}{Resampling method (default \code{"bilinear"}). Use \code{"average"},
 \code{"mode"} or \code{"sum"} when aggregating to coarser cells.}
+
+\item{normalised_sum}{Logical. Rescale the output so that the sum of its
+cells equals the sum of the input cells (for count-like quantities).}
 
 \item{gdal_options}{GDAL creation options, see \code{\link[=gdal_co]{gdal_co()}}.}
 
@@ -48,6 +52,7 @@ Other raster:
 \code{\link{raster_clip}()},
 \code{\link{raster_compress}()},
 \code{\link{raster_fill_gaps}()},
+\code{\link{raster_from_wms}()},
 \code{\link{raster_grid}()},
 \code{\link{raster_mask_binary}()},
 \code{\link{raster_mosaic}()},

@@ -45,6 +45,8 @@ catchment of each point (\code{r.water.outlet}) and the streams inside it.
 }
 \seealso{
 Other grass: 
+\code{\link{hazard_pluvial_flood}()},
+\code{\link{raster_depressions}()},
 \code{\link{raster_from_contours}()}
 }
 \concept{grass}

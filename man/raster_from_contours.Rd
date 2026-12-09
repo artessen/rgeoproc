@@ -42,6 +42,8 @@ Interpolates a surface from contour lines with GRASS \code{v.surf.rst}
 }
 \seealso{
 Other grass: 
+\code{\link{hazard_pluvial_flood}()},
+\code{\link{raster_depressions}()},
 \code{\link{raster_watershed}()}
 }
 \concept{grass}

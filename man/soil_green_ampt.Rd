@@ -56,6 +56,7 @@ infiltration parameters from soils data, J. Hydraul. Eng., 109, 62-70,
 }
 \seealso{
 Other hazard: 
-\code{\link{hazard_depth_velocity}()}
+\code{\link{hazard_depth_velocity}()},
+\code{\link{hazard_pluvial_flood}()}
 }
 \concept{hazard}

@@ -28,3 +28,23 @@ make_polygon <- function(path = tempfile(fileext = ".gpkg"),
 }
 
 has_cmd <- function(cmd) nzchar(Sys.which(cmd))
+
+make_nc <- function(path = tempfile(fileext = ".nc"),
+                    calendar = "standard") {
+  testthat::skip_if_not_installed("ncdf4")
+  lon <- ncdf4::ncdim_def("lon", "degrees_east", seq(0.5, 9.5, 1))
+  lat <- ncdf4::ncdim_def("lat", "degrees_north", seq(40.5, 44.5, 1))
+  tim <- ncdf4::ncdim_def("time", "days since 2000-01-01 00:00:00", c(0, 31, 59), unlim = TRUE,
+                          calendar = calendar)
+  v <- ncdf4::ncvar_def("pr", "mm", list(lon, lat, tim), missval = -9999, longname = "precipitation")
+  nc <- ncdf4::nc_create(path, v)
+  ncdf4::ncvar_put(nc, v, array(rep(1:3, each = 50), c(10, 5, 3)))
+  ncdf4::nc_close(nc)
+  path
+}
+
+nc_poly <- function() {
+  sf::st_sf(id = 1, geometry = sf::st_as_sfc(sf::st_bbox(c(xmin = 2, xmax = 5, ymin = 41, ymax = 43),
+                                                         crs = sf::st_crs(4326))))
+}
+

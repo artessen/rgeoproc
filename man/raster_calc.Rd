@@ -69,6 +69,7 @@ Other raster:
 \code{\link{raster_clip}()},
 \code{\link{raster_compress}()},
 \code{\link{raster_fill_gaps}()},
+\code{\link{raster_from_wms}()},
 \code{\link{raster_grid}()},
 \code{\link{raster_mask_binary}()},
 \code{\link{raster_mosaic}()},
