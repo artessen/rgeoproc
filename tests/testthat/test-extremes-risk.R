@@ -56,11 +56,12 @@ test_that("nc_block_maxima takes annual maxima across files", {
   mk <- function(days, vals) {
     f <- tempfile(fileext = ".nc")
     lon <- ncdf4::ncdim_def("lon", "degrees_east", c(0.5, 1.5))
-    lat <- ncdf4::ncdim_def("lat", "degrees_north", 0.5)
+    # 2 x 2 grid: GDAL cannot infer the cell size of a one-cell dimension.
+    lat <- ncdf4::ncdim_def("lat", "degrees_north", c(0.5, 1.5))
     tim <- ncdf4::ncdim_def("time", "days since 2000-01-01", days, unlim = TRUE, calendar = "noleap")
     v <- ncdf4::ncvar_def("tx", "K", list(lon, lat, tim), missval = -9999)
     nc <- ncdf4::nc_create(f, v)
-    ncdf4::ncvar_put(nc, v, array(rep(vals, each = 2), c(2, 1, length(days))))
+    ncdf4::ncvar_put(nc, v, array(rep(vals, each = 4), c(2, 2, length(days))))
     ncdf4::nc_close(nc)
     f
   }
