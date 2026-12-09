@@ -6,12 +6,14 @@ This is a new submission.
 
 * Local: Ubuntu 26.04, R 4.5.2, GDAL 3.12.2, GRASS GIS 8.4.2, CDO.
 * GitHub Actions: ubuntu-latest (R devel, release, oldrel-1), macos-latest (release), windows-latest (release).
+* win-builder: R-devel (2026-12-09 r91045 ucrt).
 
 ## R CMD check results
 
 0 errors | 0 warnings | 1 note
 
 * New submission.
+* Possibly misspelled words in DESCRIPTION (Geoprocessing, geoprocessing, geospatial, rasterise, reproject): these are standard GIS terms, spelled correctly (British spelling for 'rasterise').
 
 ## Notes for the reviewers
 
