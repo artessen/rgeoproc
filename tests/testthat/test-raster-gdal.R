@@ -4,7 +4,7 @@ test_that("raster_compress keeps values and refuses to overwrite", {
   raster_compress(f, out)
   expect_equal(terra::values(terra::rast(out)), terra::values(terra::rast(f)))
   expect_error(raster_compress(f, out), "already exists")
-  expect_silent(raster_compress(f, out, overwrite = TRUE))
+  expect_no_error(raster_compress(f, out, overwrite = TRUE))
 })
 
 test_that("raster_assign_crs changes CRS but not values", {
