@@ -7,7 +7,7 @@ grid_polys <- function(values) {
 test_that("vector_zonal_stats gives area-weighted means, serial and parallel", {
   skip_if_not_installed("exactextractr")
   f <- make_raster(values = rep(c(1, 3), each = 300))
-  p <- sf::read_sf(make_polygon(xmin = 4000000, xmax = 4003000, ymin = 3000000, ymax = 3002000))
+  p <- read_vec(make_polygon(xmin = 4000000, xmax = 4003000, ymin = 3000000, ymax = 3002000))
   p <- rbind(p, p)
   out <- vector_zonal_stats(p, f, tempfile(fileext = ".gpkg"))
   expect_equal(out$Z, c(2, 2), tolerance = 1e-6)
@@ -22,7 +22,7 @@ test_that("vector_fix_geometry repairs a bow-tie polygon", {
   f <- tempfile(fileext = ".gpkg")
   sf::write_sf(bow, f, quiet = TRUE)
   out <- suppressMessages(vector_fix_geometry(f))
-  expect_true(all(sf::st_is_valid(sf::read_sf(out))))
+  expect_true(all(sf::st_is_valid(read_vec(out))))
 })
 
 test_that("vector_fill_missing fills from neighbours and stops on islands", {
@@ -37,7 +37,7 @@ test_that("vector_fill_missing fills from neighbours and stops on islands", {
 test_that("vector_ring returns the band around each polygon", {
   p <- grid_polys(1:9)[1, ]
   out <- vector_ring(p, 1, tempfile(fileext = ".gpkg"))
-  r <- sf::read_sf(out)
+  r <- read_vec(out)
   expect_equal(as.numeric(sf::st_area(r)), as.numeric(sf::st_area(sf::st_buffer(p, 1))) - 1,
                tolerance = 1e-6)
 })
@@ -45,7 +45,7 @@ test_that("vector_ring returns the band around each polygon", {
 test_that("vector_reproject writes the requested format and CRS", {
   f <- make_polygon()
   out <- vector_reproject(f, "EPSG:4326", tempfile(fileext = ".shp"))
-  expect_equal(sf::st_crs(sf::read_sf(out))$epsg, 4326L)
+  expect_equal(sf::st_crs(read_vec(out))$epsg, 4326L)
 })
 
 test_that("interpolation round-trips a linear field", {
@@ -59,5 +59,5 @@ test_that("interpolation round-trips a linear field", {
   expect_true(all(abs(terra::values(r) - 1) < 1e-9))
   f <- make_raster()
   p2 <- interp_raster_to_points(f, pts[1:5, ], tempfile(fileext = ".gpkg"), method = "nearest")
-  expect_equal(sf::read_sf(p2)$value, c(571, 572, 573, 574, 575))
+  expect_equal(read_vec(p2)$value, c(571, 572, 573, 574, 575))
 })

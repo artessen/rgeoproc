@@ -75,7 +75,8 @@ gdal_co <- function(predictor = 1,
   if (inherits(x, "sf")) return(x)
   if (inherits(x, "SpatVector")) return(sf::st_as_sf(x))
   .check_file(x)
-  if (is.null(layer)) sf::read_sf(x) else sf::read_sf(x, layer = layer)
+  # st_read rather than read_sf: read_sf needs the tibble package, which sf only suggests.
+  if (is.null(layer)) sf::st_read(x, quiet = TRUE) else sf::st_read(x, layer = layer, quiet = TRUE)
 }
 
 # Writing...

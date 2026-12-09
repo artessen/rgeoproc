@@ -48,3 +48,6 @@ nc_poly <- function() {
                                                          crs = sf::st_crs(4326))))
 }
 
+
+# Read a vector file without requiring tibble (as the package does).
+read_vec <- function(x, ...) sf::st_read(x, quiet = TRUE, ...)

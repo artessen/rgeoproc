@@ -21,7 +21,7 @@ test_that("raster_clip cutline mode masks outside a polygon", {
 
 test_that("raster_clip reprojects polygons to the raster CRS", {
   f <- make_raster()
-  p <- sf::st_transform(sf::read_sf(make_polygon()), 4326)
+  p <- sf::st_transform(read_vec(make_polygon()), 4326)
   out <- raster_clip(f, p, tempfile(fileext = ".tif"))
   expect_true(file.exists(out))
 })
@@ -49,7 +49,7 @@ test_that("raster_polygonize separates disconnected regions", {
   v <- rep(0, 600); v[c(1, 600)] <- 1
   f <- make_raster(values = v)
   out <- raster_polygonize(f, tempfile(fileext = ".gpkg"))
-  p <- sf::read_sf(out)
+  p <- read_vec(out)
   expect_equal(sum(p$DN == 1), 2)
 })
 
@@ -84,7 +84,7 @@ test_that("raster_reclassify reads a 3-column CSV", {
 
 test_that("raster_rasterize burns constants and attributes on the ref grid", {
   f <- make_raster()
-  p <- sf::read_sf(make_polygon())
+  p <- read_vec(make_polygon())
   p$val <- 7
   out <- raster_rasterize(p, f, tempfile(fileext = ".tif"), burn = "val")
   r <- terra::rast(out)
@@ -109,11 +109,11 @@ test_that("raster_tiles covers the whole raster", {
   tiles <- raster_tiles(f, 3, 2, out_dir = d, grid = TRUE)
   expect_length(tiles, 6)
   expect_equal(sum(vapply(tiles, function(t) terra::ncell(terra::rast(t)), numeric(1))), 600)
-  expect_equal(nrow(sf::read_sf(list.files(d, "gpkg$", full.names = TRUE))), 6)
+  expect_equal(nrow(read_vec(list.files(d, "gpkg$", full.names = TRUE))), 6)
 })
 
 test_that("raster_centroids and raster_grid write one feature per cell", {
   f <- make_raster(nrows = 4, ncols = 5)
-  expect_equal(nrow(sf::read_sf(raster_centroids(f, tempfile(fileext = ".gpkg")))), 20)
-  expect_equal(nrow(sf::read_sf(raster_grid(f, tempfile(fileext = ".gpkg")))), 20)
+  expect_equal(nrow(read_vec(raster_centroids(f, tempfile(fileext = ".gpkg")))), 20)
+  expect_equal(nrow(read_vec(raster_grid(f, tempfile(fileext = ".gpkg")))), 20)
 })
