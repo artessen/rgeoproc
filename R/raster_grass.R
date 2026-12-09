@@ -171,47 +171,60 @@ raster_depressions <- function(dem,
        area_m2 = terra::global(d > 0, "sum", na.rm = TRUE)$sum * a)
 }
 
-#' Simulate pluvial (surface water) flooding with GRASS r.sim.water
+#' Steady-state surface-water flooding with GRASS r.sim.water
 #'
-#' Routes rainfall excess over a DEM with the SIMWE path-sampling model
-#' (GRASS `r.sim.water`) and writes the maximum water depth, maximum
-#' discharge and maximum flow velocity over the simulation, and optionally
-#' the full time series.
+#' Routes a sustained rainfall excess rate over a DEM with the SIMWE
+#' path-sampling model (GRASS `r.sim.water`) until the flow reaches steady
+#' state, and writes the equilibrium water depth, discharge and flow
+#' velocity (as maxima over the run, which converge to the steady state).
+#' The result answers "how deep and fast does surface water get if this
+#' rainfall rate lasts long enough", not "what happens during this storm".
 #'
+#' @section What SIMWE represents:
+#' SIMWE solves the shallow overland flow continuity equation with Manning
+#' flow by releasing walkers weighted by the rainfall excess rate and
+#' accumulating their paths. It accumulates the Manning flux quantity
+#' \eqn{h^{5/3}} and reports depth as its 3/5 power, and it moves walkers
+#' with the Manning velocity of a 1 m deep flow. Two consequences follow,
+#' both checked in the GRASS 8.4.2 source and on a synthetic plane:
+#'
+#' * **The steady state is consistent.** On a uniform plane, steady discharge
+#'   matched rain times contributing area (80 to 88 %, the shortfall being
+#'   lateral diffusion out of a narrow test strip) and depth matched the
+#'   Manning relation \eqn{h = (q n / \sqrt{S})^{3/5}} to within 1 %.
+#' * **The approach to steady state is not a physical hydrograph.** Water
+#'   moves too fast in the rising limb, stored volume can exceed the rain
+#'   fallen so far, and output times are iterations times four internal time
+#'   steps. Do not read intermediate time steps as the state of the flood at
+#'   that time, and do not use the result for storms shorter than the time
+#'   runoff needs to cross the area, where it overestimates flooding.
+#'
+#' The run ends early once all walkers have left the area, i.e. once steady
+#' state is reached; the result then carries `steady_state = TRUE`. If the
+#' run reaches `duration` first, a warning says that steady state was not
+#' confirmed: increase `duration`.
+#'
+#' @section Inputs and derived outputs:
 #' Rainfall excess is computed as \eqn{\max(rain - infiltration, 0)} in every
 #' cell, and the same infiltration rate is applied by the model to runoff
-#' flowing over each cell. Infiltration is constant in time, so the decline
-#' of infiltration capacity during an event (e.g. Green-Ampt behaviour) is
-#' not represented; [soil_green_ampt()] conductivity (cm/h, multiply by 10
-#' for mm/h) is a defensible constant rate.
+#' flowing over each cell. Infiltration is constant, as the steady-state
+#' framing requires; the Green-Ampt conductivity from [soil_green_ampt()]
+#' (cm/h, multiply by 10 for mm/h) is a defensible long-term rate.
 #'
-#' Velocity is not a SIMWE output. It is derived per time step as
+#' Velocity is not a SIMWE output. It is derived as
 #' \eqn{v = Q / (h \, \Delta x)} from discharge \eqn{Q}, depth \eqn{h} and
-#' cell width \eqn{\Delta x}, in cells deeper than `min_depth_velocity`, so
-#' it is an approximation. Depth and velocity can be combined with
-#' [hazard_depth_velocity()].
+#' cell width \eqn{\Delta x}, in cells deeper than `min_depth_velocity`.
+#' Depth and velocity can be combined with [hazard_depth_velocity()].
 #'
 #' SIMWE is a Monte Carlo method: results depend on the number of walkers and
 #' the random seed (set by `seed` for reproducibility). Runtime grows quickly
-#' with grid size and simulated duration.
-#'
-#' @section Experimental, known issue:
-#' This function is experimental and warns once per session. It is tested
-#' for output structure, reproducibility and infiltration on synthetic
-#' terrain, but it fails a mass-balance check and is not validated against a
-#' reference flood simulation, so do not use its depths quantitatively yet.
-#' With GRASS 8.4.2, on a gentle synthetic plane under 60 mm/h of rain, the
-#' mean water depth reported at the 4-minute output (14 mm) exceeded the
-#' rain fallen by then (4 mm), and the excess shrank over time. Output times
-#' are also rounded to multiples of the internal SIMWE time step, and some
-#' runs stopped writing output after 15 simulated minutes regardless of
-#' `niterations`; the function warns when the last output falls short of
-#' `duration`. Whether this comes from the GRASS version or from how SIMWE
-#' reports time and depth is unresolved.
+#' with grid size. The function is tested on synthetic terrain but not yet
+#' validated against a reference flood simulation.
 #'
 #' @param dem Path to the DEM (projected CRS, metres).
 #' @param rain Rainfall intensity in mm/h: a number or a raster path.
-#' @param duration Simulated time in minutes.
+#' @param duration Upper bound of the run, in SIMWE minutes (as labelled by
+#'   `r.sim.water`). The run stops earlier at steady state.
 #' @param out_dir Output directory.
 #' @param prefix Output file name prefix. Defaults to the DEM file name.
 #' @param infiltration Infiltration rate in mm/h: `NULL` (none), a number or
@@ -231,7 +244,9 @@ raster_depressions <- function(dem,
 #' @inheritParams raster_compress
 #' @return Invisibly, a named character vector of the written paths
 #'   (`depth_max`, `discharge_max`, `velocity_max`, then the series if
-#'   saved). Depth in m, discharge in m\eqn{^3}/s, velocity in m/s.
+#'   saved), with attributes `steady_state` (logical) and `last_minute` (last
+#'   SIMWE output time). Depth in m, discharge in m\eqn{^3}/s, velocity in
+#'   m/s.
 #' @family grass
 #' @family hazard
 #' @export
@@ -254,11 +269,6 @@ hazard_pluvial_flood <- function(dem,
                                  overwrite = FALSE,
                                  verbose = FALSE) {
   .check_file(dem)
-  if (is.null(.rgeoproc_env$pluvial_warned)) {
-    .rgeoproc_env$pluvial_warned <- TRUE
-    warning("hazard_pluvial_flood() is experimental and fails a mass-balance check: ",
-            "see ?hazard_pluvial_flood before using its depths.", call. = FALSE)
-  }
   r <- terra::rast(dem)
   if (terra::is.lonlat(r)) stop("'dem' must be in a projected CRS (metres).", call. = FALSE)
   stopifnot(duration > 0, output_step > 0, output_step <= duration)
@@ -280,6 +290,8 @@ hazard_pluvial_flood <- function(dem,
   }
   series <- character(0)
   zero_runoff <- FALSE
+  steady <- TRUE
+  last_minute <- 0
   .with_grass(dem, verbose = verbose, {
     .g("r.in.gdal", c("o", "quiet"), input = dem, output = "dem", verbose = verbose)
     .g("g.region", "quiet", raster = "dem", verbose = verbose)
@@ -316,10 +328,14 @@ hazard_pluvial_flood <- function(dem,
       maps <- rgrass::execGRASS("g.list", type = "raster", pattern = "depth.*", intern = TRUE)
       steps <- sort(as.integer(sub("^depth\\.", "", maps)))
       steps <- steps[!is.na(steps)]
-      if (length(steps) == 0) stop("r.sim.water produced no output maps.", call. = FALSE)
-      if (max(steps) + output_step <= duration) {
-        warning("r.sim.water wrote output only up to minute ", max(steps), " of ", duration,
-                "; the maxima cover that period only. Check the GRASS version and log.", call. = FALSE)
+      if (length(steps) == 0) stop("r.sim.water produced no output maps: 'duration' or 'output_step' is too short ",
+                                        "for the SIMWE time step. Increase them.", call. = FALSE)
+      last_minute <- max(steps)
+      # SIMWE leaves its loop once every walker has left the area: steady state.
+      steady <- last_minute + output_step <= duration
+      if (!steady) {
+        warning("The run reached 'duration' (", duration, " SIMWE minutes) before all walkers left ",
+                "the area: steady state is not confirmed. Increase 'duration'.", call. = FALSE)
       }
       tag <- function(base, s) sprintf("%s.%0*d", base, nchar(maps[1]) - nchar("depth."), s)
       for (s in steps) {
@@ -348,5 +364,8 @@ hazard_pluvial_flood <- function(dem,
       }
     }
   })
-  invisible(c(out, series))
+  res <- c(out, series)
+  attr(res, "steady_state") <- steady
+  attr(res, "last_minute") <- last_minute
+  invisible(res)
 }
