@@ -305,7 +305,9 @@ Live tests run only with `RGEOPROC_NETWORK_TESTS=true`.
 - Open: validate
   [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md)
   against a reference flood simulation (section 4); the plan is in
-  VALIDATION.md.
+  VALIDATION.md. Tier 1 (analytical steady states) is done
+  (`validation/TIER1_REPORT.md`) and led to four fixes in the
+  development version.
 - Open: consider CRAN submission once the API settles. This is a
   decision rather than a task, and needs a CRAN-compatible maintainer
   email.

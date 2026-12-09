@@ -17,7 +17,7 @@ rainfall rate lasts long enough&quot;, not &quot;what happens during this storm&
 
     <a class="navbar-brand me-2" href="../index.html">rgeoproc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,7 @@ rainfall rate lasts long enough", not "what happens during this storm".</p>
 <span>  prefix <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  infiltration <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  manning <span class="op">=</span> <span class="fl">0.1</span>,</span>
-<span>  output_step <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  output_step <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  nwalkers <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  diffusion_coeff <span class="op">=</span> <span class="fl">1.5</span>,</span>
 <span>  hmax <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -112,13 +112,19 @@ a raster path.</p></dd>
 
 
 <dt id="arg-output-step">output_step<a class="anchor" aria-label="anchor" href="#arg-output-step"></a></dt>
-<dd><p>Interval, in minutes, of the time series used for the
-maxima (and written when <code>save_series = TRUE</code>).</p></dd>
+<dd><p>Interval, in SIMWE minutes, of the time series used
+for the maxima (and written when <code>save_series = TRUE</code>). SIMWE does not
+write its final state when writing a time series, so the last output can
+precede the steady state by up to one interval: keep the default of 1.
+On a test plane, a 5-minute interval read 65 % of the steady outflow.</p></dd>
 
 
 <dt id="arg-nwalkers">nwalkers<a class="anchor" aria-label="anchor" href="#arg-nwalkers"></a></dt>
-<dd><p>Number of walkers. Defaults to twice the number of cells
-(the GRASS default); fewer walkers run faster with more noise.</p></dd>
+<dd><p>Number of walkers. Defaults to 25 per cell. In the Tier 1
+validation (VALIDATION.md), the GRASS default of 2 per cell overestimated
+steady depth by about 7 % with 5 % spread between seeds, while 25 per
+cell stayed within about 2 % of the analytical depth. Run time grows
+linearly with the number of walkers.</p></dd>
 
 
 <dt id="arg-diffusion-coeff-hmax">diffusion_coeff, hmax<a class="anchor" aria-label="anchor" href="#arg-diffusion-coeff-hmax"></a></dt>
@@ -185,8 +191,15 @@ runoff needs to cross the area, where it overestimates flooding.</p></li>
 </ul><p>The run ends early once all walkers have left the area, i.e. once steady
 state is reached; the result then carries <code>steady_state = TRUE</code>. If the
 run reaches <code>duration</code> first, a warning says that steady state was not
-confirmed: increase <code>duration</code>.</p>
-    </div>
+confirmed: increase <code>duration</code>.</p><ul><li><p><strong>Closed depressions never reach steady state.</strong> Walkers that fall into a
+pit never leave, so its depth keeps growing with <code>duration</code>, past the
+spill level (in the validation, to 1.2 times the fill depth after 480
+SIMWE minutes, with a maximum twice the pit depth). On terrain with
+closed depressions the run ends at <code>duration</code> with
+<code>steady_state = FALSE</code>, and depths inside the depressions are not
+meaningful. Use <code><a href="raster_depressions.html">raster_depressions()</a></code> for the ponding depth (filled to
+the spill level) and read this function's results outside them.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="inputs-and-derived-outputs">Inputs and derived outputs<a class="anchor" aria-label="anchor" href="#inputs-and-derived-outputs"></a></h2>
 
