@@ -15,9 +15,9 @@ test_that("raster_watershed delineates catchments and streams", {
   d <- tempfile(); dir.create(d)
   out <- raster_watershed(dem, out_dir = d, points = outlet, threshold = 50)
   expect_true(all(file.exists(out)))
-  expect_gt(nrow(sf::read_sf(out[["catchments"]])), 0)
-  expect_gt(nrow(sf::read_sf(out[["streams"]])), 0)
-  catch <- sf::read_sf(out[["catchment_1"]])
+  expect_gt(nrow(read_vec(out[["catchments"]])), 0)
+  expect_gt(nrow(read_vec(out[["streams"]])), 0)
+  catch <- read_vec(out[["catchment_1"]])
   expect_equal(sf::st_crs(catch)$epsg, 3035L)
   # Everything upstream of the outlet row drains to it: about 50 x 60 cells of 1 ha.
   expect_gt(as.numeric(sum(sf::st_area(catch))), 2e7)
