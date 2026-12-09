@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">rgeoproc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,7 +35,7 @@
 
 <div id="roadmap" class="section level1">
 
-<p><strong>Status (2026-12-09): all candidates below were implemented in rgeoproc 0.2.0</strong>, with the outcome of each recorded in its section. <code><a href="reference/hazard_pluvial_flood.html">hazard_pluvial_flood()</a></code> is released as experimental because it fails the mass-balance gate set here. The assessment that led to 0.2.0 is kept for reference.</p>
+<p><strong>Status (2026-12-09): all candidates below were implemented in rgeoproc 0.2.0</strong>, with the outcome of each recorded in its section. <code><a href="reference/hazard_pluvial_flood.html">hazard_pluvial_flood()</a></code> was first released as experimental after failing the mass-balance gate set here. The investigation in section 4 traced that to how SIMWE represents time, and the function was reframed as a steady-state tool (0.2.1). The assessment that led to 0.2.0 is kept for reference.</p>
 <p>Candidate functions for rgeoproc 0.2.0, assessed on 2026-12-09. They come from two places: the development prototypes left out of 0.1.0, and scripts written after R_raster (2023 to 2025) for dataset preparation and hazard analysis. Neither source is public. Each candidate is judged on fit with the package (file-to-file geoprocessing for large raster, vector and NetCDF data, with hazard and risk helpers), effort, and what has to be resolved before it can be called stable.</p>
 <div class="section level2">
 <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a></h2>
@@ -76,7 +76,7 @@
 <td>Working variants</td>
 </tr><tr><td>4</td>
 <td>
-<code><a href="reference/hazard_pluvial_flood.html">hazard_pluvial_flood()</a></code> and <code><a href="reference/raster_depressions.html">raster_depressions()</a></code>
+<code><a href="reference/hazard_pluvial_flood.html">hazard_pluvial_flood()</a></code> (steady state) and <code><a href="reference/raster_depressions.html">raster_depressions()</a></code>
 </td>
 <td>
 <code>fRasterHazardPluvialFlood_DEVELOP.R</code>, <code>GRASSFloodHazardModelling.R</code>
@@ -151,7 +151,17 @@
 <li>
 <strong>Constant infiltration.</strong> The infiltration rate is constant in time, so Green-Ampt dynamics are not represented.</li>
 </ul><p><strong>Before it is stable.</strong> A synthetic test (tilted plane with a closed depression and a known storage volume), a mass-balance check, fixed seeds for reproducibility, and comparison with one reference run (the Rimini test data in the legacy archive are a candidate). Effort: medium to high, mostly in validation.</p>
-<p><strong>Outcome (0.2.0).</strong> <code><a href="reference/raster_depressions.html">raster_depressions()</a></code> passes its known-volume test (a 5 by 5 pit of 1 m on 10 m cells, 2500 m3) and is stable. <code><a href="reference/hazard_pluvial_flood.html">hazard_pluvial_flood()</a></code> is reproducible with a fixed seed, produces no runoff when infiltration matches rainfall, and handles raster or constant inputs, but it <strong>fails the mass-balance gate</strong> with GRASS 8.4.2. On a gentle synthetic plane at 60 mm/h, the mean depth at the 4-minute output was 14 mm against 4 mm of rain fallen; in the package test, 1570 m3 were stored at minute 5 against 750 m3 of rain. Output times also follow the internal SIMWE time step, and some runs stopped writing after 15 simulated minutes. It is released as <strong>experimental</strong>, with a once-per-session warning and the finding in its help page. Open work: establish whether the excess comes from the GRASS version or from how SIMWE reports time and depth (test another GRASS release, read the SIMWE time-step logic), then validate against a reference run.</p>
+<p><strong>Outcome (0.2.0).</strong> <code><a href="reference/raster_depressions.html">raster_depressions()</a></code> passes its known-volume test (a 5 by 5 pit of 1 m on 10 m cells, 2500 m3) and is stable. <code><a href="reference/hazard_pluvial_flood.html">hazard_pluvial_flood()</a></code> was reproducible and handled infiltration, but failed the mass-balance gate as first written: on a gentle synthetic plane at 60 mm/h, the mean depth at the 4-minute output was 14 mm against 4 mm of rain fallen, output times followed the internal time step, and runs stopped writing early. It was released as experimental.</p>
+<p><strong>Investigation and outcome (0.2.1).</strong> The cause is how SIMWE is formulated, not a GRASS defect. In the GRASS 8.4.2 source (<code>raster/r.sim/simlib</code>):</p>
+<ul><li>
+<strong>What is accumulated.</strong> Walkers accumulate the Manning flux quantity (h^{5/3}), and depth is written as its 3/5 power (<code>output.c</code>), so volume is not the conserved quantity.</li>
+<li>
+<strong>Walker velocity.</strong> Without a depth input, walkers move with the Manning velocity of a 1 m deep flow (<code>hh = 1</code> in <code>input.c</code>), far faster than shallow sheet flow, so the rising limb is too fast and storage overshoots the rain fallen.</li>
+<li>
+<strong>Time labels.</strong> Each iteration is labelled as four internal time steps (<code>timec = 4</code> for water).</li>
+<li>
+<strong>Early stop.</strong> The loop exits once no walker remains in the area (<code>nwalka == 0</code>), which is steady state. That explains the early end of the output.</li>
+</ul><p>The steady state itself checks out. On a uniform 300 m plane (60 mm/h, n = 0.05, S = 0.02), steady discharge was 80 to 88 % of rain times contributing area, the shortfall being lateral diffusion out of the 10-cell test strip, and the depth at the outlet matched the Manning relation (h = (q n / )^{3/5}) (0.01884 m simulated against 0.0189 m). The function is therefore documented as a steady-state tool: equilibrium depth, discharge and velocity under a sustained rainfall excess rate. It is not a storm hydrograph, and it overestimates flooding for storms shorter than the time runoff takes to cross the area. It reports <code>steady_state</code> and warns when <code>duration</code> ends the run first. Its tests now check continuity and the Manning relation at steady state, reproducibility, zero runoff and the not-steady warning. Still open: validation against a reference flood simulation.</p>
 </div>
 <div class="section level2">
 <h2 id="id_5-wms-download">5. WMS download<a class="anchor" aria-label="anchor" href="#id_5-wms-download"></a></h2>
@@ -174,7 +184,7 @@
 <div class="section level2">
 <h2 id="other-planned-work">Other planned work<a class="anchor" aria-label="anchor" href="#other-planned-work"></a></h2>
 <ul><li>Done in 0.2.0: legacy <code>f*()</code> aliases removed; vignette with the end-to-end, extremes-to-risk, country-extraction and urban/rural examples; GitHub Actions <code>R CMD check</code> on Linux, macOS and Windows; pkgdown site.</li>
-<li>Open: resolve the <code><a href="reference/hazard_pluvial_flood.html">hazard_pluvial_flood()</a></code> mass-balance issue (section 4).</li>
+<li>Open: validate <code><a href="reference/hazard_pluvial_flood.html">hazard_pluvial_flood()</a></code> against a reference flood simulation (section 4).</li>
 <li>Open: consider CRAN submission once the API settles. This is a decision rather than a task, and needs a CRAN-compatible maintainer email.</li>
 </ul></div>
 </div>

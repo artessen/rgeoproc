@@ -1,9 +1,11 @@
-# Simulate pluvial (surface water) flooding with GRASS r.sim.water
+# Steady-state surface-water flooding with GRASS r.sim.water
 
-Routes rainfall excess over a DEM with the SIMWE path-sampling model
-(GRASS `r.sim.water`) and writes the maximum water depth, maximum
-discharge and maximum flow velocity over the simulation, and optionally
-the full time series.
+Routes a sustained rainfall excess rate over a DEM with the SIMWE
+path-sampling model (GRASS `r.sim.water`) until the flow reaches steady
+state, and writes the equilibrium water depth, discharge and flow
+velocity (as maxima over the run, which converge to the steady state).
+The result answers "how deep and fast does surface water get if this
+rainfall rate lasts long enough", not "what happens during this storm".
 
 ## Usage
 
@@ -42,7 +44,8 @@ hazard_pluvial_flood(
 
 - duration:
 
-  Simulated time in minutes.
+  Upper bound of the run, in SIMWE minutes (as labelled by
+  `r.sim.water`). The run stops earlier at steady state.
 
 - out_dir:
 
@@ -108,44 +111,57 @@ hazard_pluvial_flood(
 ## Value
 
 Invisibly, a named character vector of the written paths (`depth_max`,
-`discharge_max`, `velocity_max`, then the series if saved). Depth in m,
-discharge in m\\^3\\/s, velocity in m/s.
+`discharge_max`, `velocity_max`, then the series if saved), with
+attributes `steady_state` (logical) and `last_minute` (last SIMWE output
+time). Depth in m, discharge in m\\^3\\/s, velocity in m/s.
 
-## Details
+## What SIMWE represents
+
+SIMWE solves the shallow overland flow continuity equation with Manning
+flow by releasing walkers weighted by the rainfall excess rate and
+accumulating their paths. It accumulates the Manning flux quantity
+\\h^{5/3}\\ and reports depth as its 3/5 power, and it moves walkers
+with the Manning velocity of a 1 m deep flow. Two consequences follow,
+both checked in the GRASS 8.4.2 source and on a synthetic plane:
+
+- **The steady state is consistent.** On a uniform plane, steady
+  discharge matched rain times contributing area (80 to 88 %, the
+  shortfall being lateral diffusion out of a narrow test strip) and
+  depth matched the Manning relation \\h = (q n / \sqrt{S})^{3/5}\\ to
+  within 1 %.
+
+- **The approach to steady state is not a physical hydrograph.** Water
+  moves too fast in the rising limb, stored volume can exceed the rain
+  fallen so far, and output times are iterations times four internal
+  time steps. Do not read intermediate time steps as the state of the
+  flood at that time, and do not use the result for storms shorter than
+  the time runoff needs to cross the area, where it overestimates
+  flooding.
+
+The run ends early once all walkers have left the area, i.e. once steady
+state is reached; the result then carries `steady_state = TRUE`. If the
+run reaches `duration` first, a warning says that steady state was not
+confirmed: increase `duration`.
+
+## Inputs and derived outputs
 
 Rainfall excess is computed as \\\max(rain - infiltration, 0)\\ in every
 cell, and the same infiltration rate is applied by the model to runoff
-flowing over each cell. Infiltration is constant in time, so the decline
-of infiltration capacity during an event (e.g. Green-Ampt behaviour) is
-not represented;
+flowing over each cell. Infiltration is constant, as the steady-state
+framing requires; the Green-Ampt conductivity from
 [`soil_green_ampt()`](https://artessen.github.io/rgeoproc/reference/soil_green_ampt.md)
-conductivity (cm/h, multiply by 10 for mm/h) is a defensible constant
-rate.
+(cm/h, multiply by 10 for mm/h) is a defensible long-term rate.
 
-Velocity is not a SIMWE output. It is derived per time step as \\v = Q /
-(h \\ \Delta x)\\ from discharge \\Q\\, depth \\h\\ and cell width
-\\\Delta x\\, in cells deeper than `min_depth_velocity`, so it is an
-approximation. Depth and velocity can be combined with
+Velocity is not a SIMWE output. It is derived as \\v = Q / (h \\ \Delta
+x)\\ from discharge \\Q\\, depth \\h\\ and cell width \\\Delta x\\, in
+cells deeper than `min_depth_velocity`. Depth and velocity can be
+combined with
 [`hazard_depth_velocity()`](https://artessen.github.io/rgeoproc/reference/hazard_depth_velocity.md).
 
 SIMWE is a Monte Carlo method: results depend on the number of walkers
 and the random seed (set by `seed` for reproducibility). Runtime grows
-quickly with grid size and simulated duration.
-
-## Experimental, known issue
-
-This function is experimental and warns once per session. It is tested
-for output structure, reproducibility and infiltration on synthetic
-terrain, but it fails a mass-balance check and is not validated against
-a reference flood simulation, so do not use its depths quantitatively
-yet. With GRASS 8.4.2, on a gentle synthetic plane under 60 mm/h of
-rain, the mean water depth reported at the 4-minute output (14 mm)
-exceeded the rain fallen by then (4 mm), and the excess shrank over
-time. Output times are also rounded to multiples of the internal SIMWE
-time step, and some runs stopped writing output after 15 simulated
-minutes regardless of `niterations`; the function warns when the last
-output falls short of `duration`. Whether this comes from the GRASS
-version or from how SIMWE reports time and depth is unresolved.
+quickly with grid size. The function is tested on synthetic terrain but
+not yet validated against a reference flood simulation.
 
 ## See also
 
