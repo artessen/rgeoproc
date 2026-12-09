@@ -4,7 +4,7 @@ Title: Geoprocessing Utilities for Large Raster, Vector and 'NetCDF' Files
 Version: 0.2.2
 Authors@R:
     person("Arthur", "Hrast Essenfelder",
-           email = "38455491+artessen@users.noreply.github.com",
+           email = "arthur.essenfelder@gmail.com",
            role = c("aut", "cre", "cph"))
 Description: File-to-file geoprocessing helpers for large geospatial datasets.
     Raster operations (clip, align, reproject, resample, mosaic, overlay,

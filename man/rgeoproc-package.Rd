@@ -38,7 +38,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Arthur Hrast Essenfelder \email{38455491+artessen@users.noreply.github.com} [copyright holder]
+\strong{Maintainer}: Arthur Hrast Essenfelder \email{arthur.essenfelder@gmail.com} [copyright holder]
 
 }
 \keyword{internal}
