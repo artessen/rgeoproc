@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rgeoproc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,15 @@
       <small>Source: <a href="https://github.com/artessen/rgeoproc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="rgeoproc-development-version">rgeoproc (development version)<a class="anchor" aria-label="anchor" href="#rgeoproc-development-version"></a></h2>
+<p>Changes to <code><a href="../reference/hazard_pluvial_flood.html">hazard_pluvial_flood()</a></code> from the Tier 1 validation (see <code>validation/TIER1_REPORT.md</code>):</p>
+<ul><li>The outermost ring of cells was dropped (NULL slope derivatives); <code>r.slope.aspect</code> now runs with <code>-e</code>.</li>
+<li>Default <code>output_step</code> is now 1 minute: SIMWE does not write its final state with time-series output, and a coarse interval missed the steady state.</li>
+<li>Default <code>nwalkers</code> is now 25 per cell; the GRASS default of 2 per cell biased steady depth by about 7 %.</li>
+<li>The steady-state flag no longer marks a run that used its full duration as steady.</li>
+<li>Documented that closed depressions never reach steady state and that open domain edges lose water through diffusion.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.2" id="rgeoproc-022">rgeoproc 0.2.2<a class="anchor" aria-label="anchor" href="#rgeoproc-022"></a></h2>
 <ul><li>Every exported function has a runnable example, using small synthetic files shipped in <code>inst/extdata</code> (a DEM, districts, rain gauges, roads, a monthly NetCDF and annual wind maxima). Examples that need GRASS GIS, CDO or network access are not run.</li>

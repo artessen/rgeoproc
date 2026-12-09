@@ -18,7 +18,7 @@ hazard_pluvial_flood(
   prefix = NULL,
   infiltration = NULL,
   manning = 0.1,
-  output_step = 10,
+  output_step = 1,
   nwalkers = NULL,
   diffusion_coeff = 1.5,
   hmax = NULL,
@@ -65,13 +65,19 @@ hazard_pluvial_flood(
 
 - output_step:
 
-  Interval, in minutes, of the time series used for the maxima (and
-  written when `save_series = TRUE`).
+  Interval, in SIMWE minutes, of the time series used for the maxima
+  (and written when `save_series = TRUE`). SIMWE does not write its
+  final state when writing a time series, so the last output can precede
+  the steady state by up to one interval: keep the default of 1. On a
+  test plane, a 5-minute interval read 65 % of the steady outflow.
 
 - nwalkers:
 
-  Number of walkers. Defaults to twice the number of cells (the GRASS
-  default); fewer walkers run faster with more noise.
+  Number of walkers. Defaults to 25 per cell. In the Tier 1 validation
+  (VALIDATION.md), the GRASS default of 2 per cell overestimated steady
+  depth by about 7 % with 5 % spread between seeds, while 25 per cell
+  stayed within about 2 % of the analytical depth. Run time grows
+  linearly with the number of walkers.
 
 - diffusion_coeff, hmax:
 
@@ -142,6 +148,17 @@ The run ends early once all walkers have left the area, i.e. once steady
 state is reached; the result then carries `steady_state = TRUE`. If the
 run reaches `duration` first, a warning says that steady state was not
 confirmed: increase `duration`.
+
+- **Closed depressions never reach steady state.** Walkers that fall
+  into a pit never leave, so its depth keeps growing with `duration`,
+  past the spill level (in the validation, to 1.2 times the fill depth
+  after 480 SIMWE minutes, with a maximum twice the pit depth). On
+  terrain with closed depressions the run ends at `duration` with
+  `steady_state = FALSE`, and depths inside the depressions are not
+  meaningful. Use
+  [`raster_depressions()`](https://artessen.github.io/rgeoproc/reference/raster_depressions.md)
+  for the ponding depth (filled to the spill level) and read this
+  function's results outside them.
 
 ## Inputs and derived outputs
 

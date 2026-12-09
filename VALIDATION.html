@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">rgeoproc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,7 +35,7 @@
 
 <div id="validation-plan-for-hazard_pluvial_flood" class="section level1">
 
-<p>Plan drafted on 2026-12-09. Nothing in this plan has been run yet, except where marked as done.</p>
+<p>Plan drafted on 2026-12-09. <strong>Tier 1 was run on 2026-12-09: see <code>validation/TIER1_REPORT.md</code>.</strong> Tiers 2 to 4 have not been run yet.</p>
 <div class="section level2">
 <h2 id="what-is-being-validated">What is being validated<a class="anchor" aria-label="anchor" href="#what-is-being-validated"></a></h2>
 <p><code><a href="reference/hazard_pluvial_flood.html">hazard_pluvial_flood()</a></code> wraps GRASS <code>r.sim.water</code> (SIMWE; Mitas and Mitasova, 1998, <a href="doi:10.1029/97WR03347" class="uri">doi:10.1029/97WR03347</a>) and, since 0.2.1, is defined as a <strong>steady-state</strong> tool: equilibrium water depth, discharge and derived velocity under a sustained rainfall excess rate. The investigation in ROADMAP.md (section 4) showed that SIMWE’s approach to steady state is not a physical hydrograph. The validation therefore targets the steady state only. Comparing intermediate time steps or storm hydrographs would test something the function does not claim to do.</p>
@@ -53,10 +53,12 @@
 <strong>Done</strong> (0.2.1): discharge 80 to 88 % of (r x), depth within 1 % of Manning</td>
 </tr><tr><td>Tilted V-catchment (two planes draining to a sloping channel)</td>
 <td>Steady outflow equals rain times catchment area; classic overland-flow benchmark of Di Giammarco et al. (1996, <a href="doi:10.1016/S0022-1694(96)80014-X" class="uri">doi:10.1016/S0022-1694(96)80014-X</a>)</td>
-<td>To do. Take geometry, slopes, roughness and rain rate from the paper, not from memory</td>
+<td>
+<strong>Done</strong>: continuity 0.98 to 1.02</td>
 </tr><tr><td>Closed depression on a plane</td>
 <td>Ponded volume bounded by <code><a href="reference/raster_depressions.html">raster_depressions()</a></code> storage; depth consistent with spill level</td>
-<td>To do</td>
+<td>
+<strong>Done</strong>: fails by design, no steady state in pits</td>
 </tr></tbody></table><p><strong>Checks.</strong> Outlet discharge against rain times area. Manning depth along flow lines. Convergence with grid size (e.g. 20, 10 and 5 m) and with <code>nwalkers</code>. The lateral diffusion loss seen in the 0.2.1 plane test (12 to 20 % on a 10-cell strip) must be quantified as a function of strip width and <code>diffusion_coeff</code>, and either corrected or documented as a bias.</p>
 </div>
 <div class="section level2">
