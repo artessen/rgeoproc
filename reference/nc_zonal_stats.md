@@ -84,3 +84,17 @@ Other netcdf:
 [`nc_stations_to_grid()`](https://artessen.github.io/rgeoproc/reference/nc_stations_to_grid.md),
 [`nc_time()`](https://artessen.github.io/rgeoproc/reference/nc_time.md),
 [`nc_zonal_stats_cdo()`](https://artessen.github.io/rgeoproc/reference/nc_zonal_stats_cdo.md)
+
+## Examples
+
+``` r
+if (requireNamespace("exactextractr", quietly = TRUE)) {
+  nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+  aoi <- sf::st_sf(id = 1, geometry = sf::st_as_sfc(sf::st_bbox(c(xmin = 11, xmax = 13,
+                  ymin = 45, ymax = 47), crs = sf::st_crs(4326))))
+  df <- nc_zonal_stats(aoi, nc, tempfile(fileext = ".csv"))
+  df[, 1:4]
+}
+#>   id X2000.01.15 X2000.02.15 X2000.03.15
+#> 1  1    32.04375       39.05    61.34375
+```

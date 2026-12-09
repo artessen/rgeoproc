@@ -36,3 +36,14 @@ Other netcdf:
 [`nc_stations_to_grid()`](https://artessen.github.io/rgeoproc/reference/nc_stations_to_grid.md),
 [`nc_zonal_stats()`](https://artessen.github.io/rgeoproc/reference/nc_zonal_stats.md),
 [`nc_zonal_stats_cdo()`](https://artessen.github.io/rgeoproc/reference/nc_zonal_stats_cdo.md)
+
+## Examples
+
+``` r
+if (requireNamespace("ncdf4", quietly = TRUE) && requireNamespace("CFtime", quietly = TRUE)) {
+  nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+  head(nc_time(nc))
+}
+#> [1] "2000-01-15" "2000-02-15" "2000-03-15" "2000-04-15" "2000-05-15"
+#> [6] "2000-06-15"
+```

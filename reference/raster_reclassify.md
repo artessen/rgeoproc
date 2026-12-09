@@ -84,3 +84,17 @@ Other raster:
 [`raster_tiles()`](https://artessen.github.io/rgeoproc/reference/raster_tiles.md),
 [`raster_to_xyz()`](https://artessen.github.io/rgeoproc/reference/raster_to_xyz.md),
 [`raster_value_to_nodata()`](https://artessen.github.io/rgeoproc/reference/raster_value_to_nodata.md)
+
+## Examples
+
+``` r
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".tif")
+rcl <- cbind(c(0, 105, 115), c(105, 115, 200), c(1, 2, 3))
+raster_reclassify(dem, out, rcl, datatype = "INT1U")
+terra::freq(terra::rast(out))
+#>   layer value count
+#> 1     1     1    62
+#> 2     1     2   438
+#> 3     1     3  1496
+```

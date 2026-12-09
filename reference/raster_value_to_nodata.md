@@ -65,3 +65,17 @@ Other raster:
 [`raster_rescale()`](https://artessen.github.io/rgeoproc/reference/raster_rescale.md),
 [`raster_tiles()`](https://artessen.github.io/rgeoproc/reference/raster_tiles.md),
 [`raster_to_xyz()`](https://artessen.github.io/rgeoproc/reference/raster_to_xyz.md)
+
+## Examples
+
+``` r
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+r <- terra::rast(dem) > 110
+f <- tempfile(fileext = ".tif")
+terra::writeRaster(r, f, datatype = "INT1U")
+out <- tempfile(fileext = ".tif")
+raster_value_to_nodata(f, out, value = 0)
+terra::freq(terra::rast(out))
+#>   layer value count
+#> 1     1     1  1746
+```

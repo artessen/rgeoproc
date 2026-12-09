@@ -44,5 +44,5 @@ Useful links:
 
 ## Author
 
-**Maintainer**: Arthur Hrast Essenfelder
-<38455491+artessen@users.noreply.github.com> \[copyright holder\]
+**Maintainer**: Arthur Hrast Essenfelder <arthur.essenfelder@gmail.com>
+\[copyright holder\]

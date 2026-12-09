@@ -112,3 +112,23 @@ using linear combinations of order statistics, J. R. Stat. Soc. B, 52,
 
 Other extremes:
 [`nc_block_maxima()`](https://artessen.github.io/rgeoproc/reference/nc_block_maxima.md)
+
+## Examples
+
+``` r
+if (requireNamespace("lmom", quietly = TRUE)) {
+  am <- system.file("extdata", "wind_annual_max.tif", package = "rgeoproc")
+  rl <- raster_return_levels(am, c(10, 100), out_dir = tempfile(), prefix = "wind")
+  terra::rast(rl[["RP100"]])
+  terra::rast(rl[["diagnostics"]])[["shape"]]
+}
+#> class       : SpatRaster
+#> size        : 10, 10, 1  (nrow, ncol, nlyr)
+#> resolution  : 500, 500  (x, y)
+#> extent      : 4000000, 4005000, 3000000, 3005000  (xmin, xmax, ymin, ymax)
+#> coord. ref. : ETRS89-extended / LAEA Europe (EPSG:3035)
+#> source      : wind_gev_diagnostics.tif
+#> name        :     shape
+#> min value   : -0.375661
+#> max value   :  0.479941
+```

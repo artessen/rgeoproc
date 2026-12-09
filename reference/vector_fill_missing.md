@@ -70,3 +70,14 @@ Other vector:
 [`vector_reproject()`](https://artessen.github.io/rgeoproc/reference/vector_reproject.md),
 [`vector_ring()`](https://artessen.github.io/rgeoproc/reference/vector_ring.md),
 [`vector_zonal_stats()`](https://artessen.github.io/rgeoproc/reference/vector_zonal_stats.md)
+
+## Examples
+
+``` r
+g <- sf::st_make_grid(sf::st_as_sfc(sf::st_bbox(c(xmin = 0, ymin = 0, xmax = 3, ymax = 3))), n = 3)
+p <- sf::st_sf(v = c(1, 2, 3, 4, NA, 6, 7, 8, 9), geometry = g)
+filled <- vector_fill_missing(p, "v", tempfile(fileext = ".gpkg"))
+#> writing: substituting ENGCRS["Undefined Cartesian SRS with unknown unit"] for missing CRS
+filled$v
+#> [1] 1 2 3 4 5 6 7 8 9
+```

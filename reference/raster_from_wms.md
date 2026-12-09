@@ -152,3 +152,14 @@ Other raster:
 [`raster_tiles()`](https://artessen.github.io/rgeoproc/reference/raster_tiles.md),
 [`raster_to_xyz()`](https://artessen.github.io/rgeoproc/reference/raster_to_xyz.md),
 [`raster_value_to_nodata()`](https://artessen.github.io/rgeoproc/reference/raster_value_to_nodata.md)
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# Needs network access to a WMS server
+raster_from_wms("https://ows.terrestris.de/osm/service", "OSM-WMS",
+                c(12.3, 45.4, 12.4, 45.5), tempfile(fileext = ".tif"),
+                res = 0.0005, format = "image/png", bands = 3, datatype = "Byte")
+} # }
+```

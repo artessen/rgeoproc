@@ -94,3 +94,15 @@ Other raster:
 [`raster_tiles()`](https://artessen.github.io/rgeoproc/reference/raster_tiles.md),
 [`raster_to_xyz()`](https://artessen.github.io/rgeoproc/reference/raster_to_xyz.md),
 [`raster_value_to_nodata()`](https://artessen.github.io/rgeoproc/reference/raster_value_to_nodata.md)
+
+## Examples
+
+``` r
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+coarse <- tempfile(fileext = ".tif")
+raster_rescale(dem, 4, coarse, method = "average")
+out <- tempfile(fileext = ".tif")
+raster_align(coarse, ref = dem, output = out)
+terra::compareGeom(terra::rast(out), terra::rast(dem))
+#> [1] TRUE
+```

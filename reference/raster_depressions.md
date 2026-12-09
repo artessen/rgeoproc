@@ -64,3 +64,13 @@ Other grass:
 [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md),
 [`raster_from_contours()`](https://artessen.github.io/rgeoproc/reference/raster_from_contours.md),
 [`raster_watershed()`](https://artessen.github.io/rgeoproc/reference/raster_watershed.md)
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# Needs GRASS GIS (>= 8) and the rgrass package
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+raster_depressions(dem, tempfile(fileext = ".tif"), volume = TRUE)
+} # }
+```
