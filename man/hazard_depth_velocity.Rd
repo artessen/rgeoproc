@@ -32,7 +32,13 @@ access, all building types vulnerable to failure.
 }
 
 Thresholds use depth \eqn{d} (m), velocity \eqn{v} (m/s) and the product
-\eqn{dv} (m\eqn{^2}/s). Cells with \eqn{d = v = 0} get class 0.
+\eqn{dv} (m\eqn{^2}/s). A cell exceeds H1 when \eqn{d > 0.3} or
+\eqn{dv > 0.3}; H2 when \eqn{d > 0.5} or \eqn{dv > 0.6}; H3 when
+\eqn{d > 1.2} or \eqn{dv > 0.6}; H4 when \eqn{d > 2}, \eqn{v > 2} or
+\eqn{dv > 1}; H5 when \eqn{d > 4}, \eqn{v > 4} or \eqn{dv > 4}. These
+match the combined flood hazard curves of McLuckie et al. (2014), which
+they attribute to Smith et al. (2014). Cells with \eqn{d = v = 0} get
+class 0.
 }
 \examples{
 hazard_depth_velocity(c(0, 0.2, 0.4, 1, 3, 5), c(0, 0.5, 0.5, 0.5, 0.5, 0.5))
@@ -40,7 +46,11 @@ hazard_depth_velocity(c(0, 0.2, 0.4, 1, 3, 5), c(0, 0.5, 0.5, 0.5, 0.5, 0.5))
 \references{
 McLuckie, D., Babister, M., Smith, G. and Thomson, R.: Updating
 national guidance on best practice flood risk management, Floodplain
-Management Australia National Conference.
+Management Association National Conference, Deniliquin, Australia, May
+2014.
+
+Smith, G. P., Davey, E. K. and Cox, R. J.: Flood hazard, Water Research
+Laboratory Technical Report 2014/07, UNSW Australia, 2014.
 }
 \seealso{
 Other hazard: 

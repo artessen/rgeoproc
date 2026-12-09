@@ -15,7 +15,13 @@
 #'   access, all building types vulnerable to failure.
 #'
 #' Thresholds use depth \eqn{d} (m), velocity \eqn{v} (m/s) and the product
-#' \eqn{dv} (m\eqn{^2}/s). Cells with \eqn{d = v = 0} get class 0.
+#' \eqn{dv} (m\eqn{^2}/s). A cell exceeds H1 when \eqn{d > 0.3} or
+#' \eqn{dv > 0.3}; H2 when \eqn{d > 0.5} or \eqn{dv > 0.6}; H3 when
+#' \eqn{d > 1.2} or \eqn{dv > 0.6}; H4 when \eqn{d > 2}, \eqn{v > 2} or
+#' \eqn{dv > 1}; H5 when \eqn{d > 4}, \eqn{v > 4} or \eqn{dv > 4}. These
+#' match the combined flood hazard curves of McLuckie et al. (2014), which
+#' they attribute to Smith et al. (2014). Cells with \eqn{d = v = 0} get
+#' class 0.
 #'
 #' @param depth Flood depth in metres: a numeric vector, or a `SpatRaster`.
 #' @param velocity Flow velocity in m/s, same shape as `depth`.
@@ -23,7 +29,11 @@
 #'   vector or a `SpatRaster` matching the input.
 #' @references McLuckie, D., Babister, M., Smith, G. and Thomson, R.: Updating
 #'   national guidance on best practice flood risk management, Floodplain
-#'   Management Australia National Conference.
+#'   Management Association National Conference, Deniliquin, Australia, May
+#'   2014.
+#'
+#'   Smith, G. P., Davey, E. K. and Cox, R. J.: Flood hazard, Water Research
+#'   Laboratory Technical Report 2014/07, UNSW Australia, 2014.
 #' @examples
 #' hazard_depth_velocity(c(0, 0.2, 0.4, 1, 3, 5), c(0, 0.5, 0.5, 0.5, 0.5, 0.5))
 #' @family hazard
@@ -54,15 +64,18 @@ hazard_depth_velocity <- function(depth,
 #' parameters, averaging over classes when a cell lies on a class boundary.
 #' Three GeoTIFFs are written:
 #'
-#' * `<prefix>_GreenAmpt_Kappa.tif`: saturated hydraulic conductivity.
-#' * `<prefix>_GreenAmpt_Psi.tif`: wetting front soil suction head.
-#' * `<prefix>_GreenAmpt_Theta.tif`: effective porosity.
+#' * `<prefix>_GreenAmpt_Kappa.tif`: Green-Ampt hydraulic conductivity, cm/h.
+#' * `<prefix>_GreenAmpt_Psi.tif`: wetting front soil suction head, cm.
+#' * `<prefix>_GreenAmpt_Theta.tif`: effective porosity, m\eqn{^3}/m\eqn{^3}.
 #'
-#' The parameter table follows the texture-class values commonly attributed to
-#' Rawls et al. (1983), in which conductivity is in cm/h and suction head in
-#' cm. That table has no silt class, so silt takes the silt loam values. Check
-#' the units against that source before use: see the package `PORTING.md`
-#' for the open question on units. All three rasters are held in memory.
+#' The values are the texture-class means of Rawls et al. (1983). Kappa is
+#' their Green-Ampt hydraulic conductivity for the wetted zone, not the
+#' saturated conductivity: for most classes it is about half of the
+#' saturated value tabulated elsewhere (e.g. 11.78 against 23.56 cm/h for
+#' sand). Theta is the effective porosity (total porosity minus residual
+#' water content), so the initial moisture deficit is Theta minus the
+#' initial effective water content. Rawls et al. give no silt class, so silt
+#' takes the silt loam values. All three rasters are held in memory.
 #'
 #' @param clay,sand,silt Paths to rasters on the same grid with clay, sand and
 #'   silt content in percent (0 to 100). Each cell is rounded and adjusted to

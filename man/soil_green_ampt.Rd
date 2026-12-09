@@ -35,16 +35,19 @@ Three GeoTIFFs are written:
 }
 \details{
 \itemize{
-\item \verb{<prefix>_GreenAmpt_Kappa.tif}: saturated hydraulic conductivity.
-\item \verb{<prefix>_GreenAmpt_Psi.tif}: wetting front soil suction head.
-\item \verb{<prefix>_GreenAmpt_Theta.tif}: effective porosity.
+\item \verb{<prefix>_GreenAmpt_Kappa.tif}: Green-Ampt hydraulic conductivity, cm/h.
+\item \verb{<prefix>_GreenAmpt_Psi.tif}: wetting front soil suction head, cm.
+\item \verb{<prefix>_GreenAmpt_Theta.tif}: effective porosity, m\eqn{^3}/m\eqn{^3}.
 }
 
-The parameter table follows the texture-class values commonly attributed to
-Rawls et al. (1983), in which conductivity is in cm/h and suction head in
-cm. That table has no silt class, so silt takes the silt loam values. Check
-the units against that source before use: see the package \code{PORTING.md}
-for the open question on units. All three rasters are held in memory.
+The values are the texture-class means of Rawls et al. (1983). Kappa is
+their Green-Ampt hydraulic conductivity for the wetted zone, not the
+saturated conductivity: for most classes it is about half of the
+saturated value tabulated elsewhere (e.g. 11.78 against 23.56 cm/h for
+sand). Theta is the effective porosity (total porosity minus residual
+water content), so the initial moisture deficit is Theta minus the
+initial effective water content. Rawls et al. give no silt class, so silt
+takes the silt loam values. All three rasters are held in memory.
 }
 \references{
 Rawls, W. J., Brakensiek, D. L. and Miller, N.: Green-Ampt
