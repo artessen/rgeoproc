@@ -91,3 +91,23 @@ Other netcdf:
 [`nc_time()`](https://artessen.github.io/rgeoproc/reference/nc_time.md),
 [`nc_zonal_stats()`](https://artessen.github.io/rgeoproc/reference/nc_zonal_stats.md),
 [`nc_zonal_stats_cdo()`](https://artessen.github.io/rgeoproc/reference/nc_zonal_stats_cdo.md)
+
+## Examples
+
+``` r
+if (requireNamespace("ncdf4", quietly = TRUE) && requireNamespace("CFtime", quietly = TRUE)) {
+  nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+  out <- nc_aggregate_time(nc, fun = "max", start = "2001-01-01", out_dir = tempdir(),
+                           overwrite = TRUE)
+  terra::rast(out)
+}
+#> class       : SpatRaster
+#> size        : 8, 10, 1  (nrow, ncol, nlyr)
+#> resolution  : 0.5, 0.5  (x, y)
+#> extent      : 10, 15, 44, 48  (xmin, xmax, ymin, ymax)
+#> coord. ref. : lon/lat WGS 84 (EPSG:4326)
+#> source      : pr_monthly_max.tif
+#> name        :       max
+#> min value   : 84.300003
+#> max value   :     255.5
+```

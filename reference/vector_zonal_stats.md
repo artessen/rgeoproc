@@ -88,3 +88,18 @@ Other vector:
 [`vector_line_density()`](https://artessen.github.io/rgeoproc/reference/vector_line_density.md),
 [`vector_reproject()`](https://artessen.github.io/rgeoproc/reference/vector_reproject.md),
 [`vector_ring()`](https://artessen.github.io/rgeoproc/reference/vector_ring.md)
+
+## Examples
+
+``` r
+if (requireNamespace("exactextractr", quietly = TRUE)) {
+  districts <- system.file("extdata", "districts.gpkg", package = "rgeoproc")
+  dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+  z <- vector_zonal_stats(districts, dem, tempfile(fileext = ".gpkg"), fun = "mean",
+                          field = "mean_elev")
+  sf::st_drop_geometry(z)
+}
+#>   name population mean_elev
+#> 1 West       1200  124.0474
+#> 2 East        800  124.4000
+```

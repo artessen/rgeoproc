@@ -72,3 +72,14 @@ Other raster:
 [`raster_tiles()`](https://artessen.github.io/rgeoproc/reference/raster_tiles.md),
 [`raster_to_xyz()`](https://artessen.github.io/rgeoproc/reference/raster_to_xyz.md),
 [`raster_value_to_nodata()`](https://artessen.github.io/rgeoproc/reference/raster_value_to_nodata.md)
+
+## Examples
+
+``` r
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".tif")
+raster_mask_binary(dem, out)
+terra::freq(terra::rast(out))
+#>   layer value count
+#> 1     1     1  1996
+```

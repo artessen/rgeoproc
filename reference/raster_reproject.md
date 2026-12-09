@@ -82,3 +82,19 @@ Other raster:
 [`raster_tiles()`](https://artessen.github.io/rgeoproc/reference/raster_tiles.md),
 [`raster_to_xyz()`](https://artessen.github.io/rgeoproc/reference/raster_to_xyz.md),
 [`raster_value_to_nodata()`](https://artessen.github.io/rgeoproc/reference/raster_value_to_nodata.md)
+
+## Examples
+
+``` r
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".tif")
+raster_reproject(dem, "EPSG:4326", out, method = "bilinear")
+terra::rast(out)
+#> class       : SpatRaster
+#> size        : 31, 58, 1  (nrow, ncol, nlyr)
+#> resolution  : 0.001252668, 0.001252668  (x, y)
+#> extent      : 5.514427, 5.587081, 50.0239, 50.06273  (xmin, xmax, ymin, ymax)
+#> coord. ref. : lon/lat WGS 84 (EPSG:4326)
+#> source      : file21352389061a.tif
+#> name        : elevation
+```

@@ -9,7 +9,7 @@ and its value, with a header line."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rgeoproc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,6 +106,21 @@ ends in <code>.csv</code>.</p></dd>
 <code><a href="raster_value_to_nodata.html">raster_value_to_nodata()</a></code></p></div>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">dem</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"dem.tif"</span>, package <span class="op">=</span> <span class="st">"rgeoproc"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".csv"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">raster_to_xyz</span><span class="op">(</span><span class="va">dem</span>, <span class="va">out</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         X       Y     Z</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 4000050 3003950 149.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 4000150 3003950 148.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 4000250 3003950 148.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 4000350 3003950 148.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 4000450 3003950 147.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 4000550 3003950 147.3</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

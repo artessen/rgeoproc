@@ -25,6 +25,12 @@ gdal_co(predictor = 1, zlevel = 9)
 
 A character vector of `KEY=VALUE` creation options.
 
+## Details
+
+GDAL compression and warping use all CPU cores by default. Set
+`options(rgeoproc.threads = 2)` (or any number, or `"ALL_CPUS"`) to
+limit them, e.g. on shared machines.
+
 ## Examples
 
 ``` r

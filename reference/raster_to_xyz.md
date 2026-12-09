@@ -65,3 +65,19 @@ Other raster:
 [`raster_rescale()`](https://artessen.github.io/rgeoproc/reference/raster_rescale.md),
 [`raster_tiles()`](https://artessen.github.io/rgeoproc/reference/raster_tiles.md),
 [`raster_value_to_nodata()`](https://artessen.github.io/rgeoproc/reference/raster_value_to_nodata.md)
+
+## Examples
+
+``` r
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".csv")
+raster_to_xyz(dem, out)
+head(utils::read.csv(out))
+#>         X       Y     Z
+#> 1 4000050 3003950 149.3
+#> 2 4000150 3003950 148.9
+#> 3 4000250 3003950 148.5
+#> 4 4000350 3003950 148.1
+#> 5 4000450 3003950 147.7
+#> 6 4000550 3003950 147.3
+```

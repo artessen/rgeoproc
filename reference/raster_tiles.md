@@ -77,3 +77,13 @@ Other raster:
 [`raster_rescale()`](https://artessen.github.io/rgeoproc/reference/raster_rescale.md),
 [`raster_to_xyz()`](https://artessen.github.io/rgeoproc/reference/raster_to_xyz.md),
 [`raster_value_to_nodata()`](https://artessen.github.io/rgeoproc/reference/raster_value_to_nodata.md)
+
+## Examples
+
+``` r
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+tiles <- raster_tiles(dem, nx = 2, ny = 2, out_dir = tempfile(), grid = TRUE)
+basename(tiles)
+#> [1] "dem_0.0.25.20_tile.tif"   "dem_25.0.25.20_tile.tif" 
+#> [3] "dem_0.20.25.20_tile.tif"  "dem_25.20.25.20_tile.tif"
+```

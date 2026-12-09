@@ -65,3 +65,21 @@ Other raster:
 [`raster_tiles()`](https://artessen.github.io/rgeoproc/reference/raster_tiles.md),
 [`raster_to_xyz()`](https://artessen.github.io/rgeoproc/reference/raster_to_xyz.md),
 [`raster_value_to_nodata()`](https://artessen.github.io/rgeoproc/reference/raster_value_to_nodata.md)
+
+## Examples
+
+``` r
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".tif")
+raster_compress(dem, out)
+terra::rast(out)
+#> class       : SpatRaster
+#> size        : 40, 50, 1  (nrow, ncol, nlyr)
+#> resolution  : 100, 100  (x, y)
+#> extent      : 4000000, 4005000, 3000000, 3004000  (xmin, xmax, ymin, ymax)
+#> coord. ref. : ETRS89-extended / LAEA Europe (EPSG:3035)
+#> source      : file21354a06141d.tif
+#> name        :  elevation
+#> min value   : 100.699997
+#> max value   : 149.300003
+```

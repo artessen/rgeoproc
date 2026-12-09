@@ -55,3 +55,13 @@ Other vector:
 [`vector_line_density()`](https://artessen.github.io/rgeoproc/reference/vector_line_density.md),
 [`vector_reproject()`](https://artessen.github.io/rgeoproc/reference/vector_reproject.md),
 [`vector_zonal_stats()`](https://artessen.github.io/rgeoproc/reference/vector_zonal_stats.md)
+
+## Examples
+
+``` r
+districts <- system.file("extdata", "districts.gpkg", package = "rgeoproc")
+out <- vector_ring(districts, width = 200, tempfile(fileext = ".gpkg"))
+sf::st_area(sf::st_read(out, quiet = TRUE))
+#> Units: [m^2]
+#> [1] 2365606 2365606
+```

@@ -73,3 +73,17 @@ Other raster:
 [`raster_tiles()`](https://artessen.github.io/rgeoproc/reference/raster_tiles.md),
 [`raster_to_xyz()`](https://artessen.github.io/rgeoproc/reference/raster_to_xyz.md),
 [`raster_value_to_nodata()`](https://artessen.github.io/rgeoproc/reference/raster_value_to_nodata.md)
+
+## Examples
+
+``` r
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+top <- tempfile(fileext = ".tif")
+raster_value_to_nodata(dem, top, value = 0)
+filled <- tempfile(fileext = ".tif")
+raster_nodata_to_value(dem, filled, value = 0)
+out <- tempfile(fileext = ".tif")
+raster_overlay(c(top, filled), out)
+sum(is.na(terra::values(terra::rast(out))))
+#> [1] 0
+```

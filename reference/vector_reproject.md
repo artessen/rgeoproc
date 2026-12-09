@@ -44,3 +44,12 @@ Other vector:
 [`vector_line_density()`](https://artessen.github.io/rgeoproc/reference/vector_line_density.md),
 [`vector_ring()`](https://artessen.github.io/rgeoproc/reference/vector_ring.md),
 [`vector_zonal_stats()`](https://artessen.github.io/rgeoproc/reference/vector_zonal_stats.md)
+
+## Examples
+
+``` r
+districts <- system.file("extdata", "districts.gpkg", package = "rgeoproc")
+out <- vector_reproject(districts, "EPSG:4326", tempfile(fileext = ".gpkg"))
+sf::st_crs(sf::st_read(out, quiet = TRUE))$epsg
+#> [1] 4326
+```

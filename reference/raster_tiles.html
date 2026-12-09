@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rgeoproc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -117,6 +117,15 @@ tile footprints and their <code>id</code>?</p></dd>
 <code><a href="raster_value_to_nodata.html">raster_value_to_nodata()</a></code></p></div>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">dem</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"dem.tif"</span>, package <span class="op">=</span> <span class="st">"rgeoproc"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tiles</span> <span class="op">&lt;-</span> <span class="fu">raster_tiles</span><span class="op">(</span><span class="va">dem</span>, nx <span class="op">=</span> <span class="fl">2</span>, ny <span class="op">=</span> <span class="fl">2</span>, out_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span>, grid <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="va">tiles</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "dem_0.0.25.20_tile.tif"   "dem_25.0.25.20_tile.tif" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3] "dem_0.20.25.20_tile.tif"  "dem_25.20.25.20_tile.tif"</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

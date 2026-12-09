@@ -72,3 +72,14 @@ block is biased low.
 
 Other extremes:
 [`raster_return_levels()`](https://artessen.github.io/rgeoproc/reference/raster_return_levels.md)
+
+## Examples
+
+``` r
+if (requireNamespace("ncdf4", quietly = TRUE) && requireNamespace("CFtime", quietly = TRUE)) {
+  nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+  out <- nc_block_maxima(nc, tempfile(fileext = ".tif"))
+  names(terra::rast(out))
+}
+#> [1] "2000" "2001"
+```

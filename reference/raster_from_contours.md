@@ -64,3 +64,16 @@ Other grass:
 [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md),
 [`raster_depressions()`](https://artessen.github.io/rgeoproc/reference/raster_depressions.md),
 [`raster_watershed()`](https://artessen.github.io/rgeoproc/reference/raster_watershed.md)
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# Needs GRASS GIS (>= 8) and the rgrass package
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+contours <- sf::st_as_sf(terra::as.contour(terra::rast(dem), nlevels = 10))
+cf <- tempfile(fileext = ".gpkg")
+sf::st_write(contours, cf, quiet = TRUE)
+raster_from_contours(cf, "level", tempfile(fileext = ".tif"), ref = dem)
+} # }
+```

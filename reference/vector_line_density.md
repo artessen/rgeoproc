@@ -74,3 +74,15 @@ Other vector:
 [`vector_reproject()`](https://artessen.github.io/rgeoproc/reference/vector_reproject.md),
 [`vector_ring()`](https://artessen.github.io/rgeoproc/reference/vector_ring.md),
 [`vector_zonal_stats()`](https://artessen.github.io/rgeoproc/reference/vector_zonal_stats.md)
+
+## Examples
+
+``` r
+roads <- system.file("extdata", "roads.gpkg", package = "rgeoproc")
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".tif")
+vector_line_density(roads, out, ref = dem, density = TRUE, unit = "km")
+terra::global(terra::rast(out), "max", na.rm = TRUE)
+#>                        max
+#> length_km_per_km2 20.01601
+```

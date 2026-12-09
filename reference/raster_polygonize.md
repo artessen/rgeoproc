@@ -56,3 +56,23 @@ Other raster:
 [`raster_tiles()`](https://artessen.github.io/rgeoproc/reference/raster_tiles.md),
 [`raster_to_xyz()`](https://artessen.github.io/rgeoproc/reference/raster_to_xyz.md),
 [`raster_value_to_nodata()`](https://artessen.github.io/rgeoproc/reference/raster_value_to_nodata.md)
+
+## Examples
+
+``` r
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+classes <- tempfile(fileext = ".tif")
+raster_reclassify(dem, classes, cbind(c(0, 105, 115), c(105, 115, 200), 1:3), datatype = "INT1U")
+out <- tempfile(fileext = ".gpkg")
+raster_polygonize(classes, out, field = "class")
+sf::st_read(out, quiet = TRUE)
+#> Simple feature collection with 3 features and 1 field
+#> Geometry type: POLYGON
+#> Dimension:     XY
+#> Bounding box:  xmin: 4e+06 ymin: 3e+06 xmax: 4005000 ymax: 3004000
+#> Projected CRS: ETRS89-extended / LAEA Europe
+#>   class                           geom
+#> 1     1 POLYGON ((4002400 3000500, ...
+#> 2     2 POLYGON ((4002400 3001500, ...
+#> 3     3 POLYGON ((4e+06 3004000, 4e...
+```

@@ -173,3 +173,15 @@ Other grass:
 Other hazard:
 [`hazard_depth_velocity()`](https://artessen.github.io/rgeoproc/reference/hazard_depth_velocity.md),
 [`soil_green_ampt()`](https://artessen.github.io/rgeoproc/reference/soil_green_ampt.md)
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+# Needs GRASS GIS (>= 8) and the rgrass package
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+res <- hazard_pluvial_flood(dem, rain = 50, duration = 120, out_dir = tempfile(),
+                            output_step = 10)
+attr(res, "steady_state")
+} # }
+```

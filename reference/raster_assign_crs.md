@@ -58,3 +58,15 @@ Other raster:
 [`raster_tiles()`](https://artessen.github.io/rgeoproc/reference/raster_tiles.md),
 [`raster_to_xyz()`](https://artessen.github.io/rgeoproc/reference/raster_to_xyz.md),
 [`raster_value_to_nodata()`](https://artessen.github.io/rgeoproc/reference/raster_value_to_nodata.md)
+
+## Examples
+
+``` r
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+f <- tempfile(fileext = ".tif")
+file.copy(dem, f)
+#> [1] TRUE
+raster_assign_crs(f, "EPSG:3035")
+terra::crs(terra::rast(f), describe = TRUE)$code
+#> [1] "3035"
+```
