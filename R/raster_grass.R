@@ -225,6 +225,15 @@ raster_depressions <- function(dem,
 #' run reaches `duration` first, a warning says that steady state was not
 #' confirmed: increase `duration`.
 #'
+#' * **Closed depressions never reach steady state.** Walkers that fall into a
+#'   pit never leave, so its depth keeps growing with `duration`, past the
+#'   spill level (in the validation, to 1.2 times the fill depth after 480
+#'   SIMWE minutes, with a maximum twice the pit depth). On terrain with
+#'   closed depressions the run ends at `duration` with
+#'   `steady_state = FALSE`, and depths inside the depressions are not
+#'   meaningful. Use [raster_depressions()] for the ponding depth (filled to
+#'   the spill level) and read this function's results outside them.
+#'
 #' @section Inputs and derived outputs:
 #' Rainfall excess is computed as \eqn{\max(rain - infiltration, 0)} in every
 #' cell, and the same infiltration rate is applied by the model to runoff
@@ -251,10 +260,16 @@ raster_depressions <- function(dem,
 #' @param infiltration Infiltration rate in mm/h: `NULL` (none), a number or
 #'   a raster path.
 #' @param manning Manning's roughness: a number or a raster path.
-#' @param output_step Interval, in minutes, of the time series used for the
-#'   maxima (and written when `save_series = TRUE`).
-#' @param nwalkers Number of walkers. Defaults to twice the number of cells
-#'   (the GRASS default); fewer walkers run faster with more noise.
+#' @param output_step Interval, in SIMWE minutes, of the time series used
+#'   for the maxima (and written when `save_series = TRUE`). SIMWE does not
+#'   write its final state when writing a time series, so the last output can
+#'   precede the steady state by up to one interval: keep the default of 1.
+#'   On a test plane, a 5-minute interval read 65 % of the steady outflow.
+#' @param nwalkers Number of walkers. Defaults to 25 per cell. In the Tier 1
+#'   validation (VALIDATION.md), the GRASS default of 2 per cell overestimated
+#'   steady depth by about 7 % with 5 % spread between seeds, while 25 per
+#'   cell stayed within about 2 % of the analytical depth. Run time grows
+#'   linearly with the number of walkers.
 #' @param diffusion_coeff,hmax SIMWE diffusion constant and threshold water
 #'   depth (m) for diffusion. The defaults (1.5 and a quarter of the cell
 #'   size) come from the R_raster flood modelling script.
@@ -286,7 +301,7 @@ hazard_pluvial_flood <- function(dem,
                                  prefix = NULL,
                                  infiltration = NULL,
                                  manning = 0.1,
-                                 output_step = 10,
+                                 output_step = 1,
                                  nwalkers = NULL,
                                  diffusion_coeff = 1.5,
                                  hmax = NULL,
@@ -324,7 +339,9 @@ hazard_pluvial_flood <- function(dem,
   .with_grass(dem, verbose = verbose, {
     .g("r.in.gdal", c("o", "quiet"), input = dem, output = "dem", verbose = verbose)
     .g("g.region", "quiet", raster = "dem", verbose = verbose)
-    .g("r.slope.aspect", ow, elevation = "dem", dx = "dem_dx", dy = "dem_dy", verbose = verbose)
+    # -e: compute derivatives at the edges too, otherwise the outer ring of
+    # cells is NULL and drops out of the simulation.
+    .g("r.slope.aspect", c(ow, "e"), elevation = "dem", dx = "dem_dx", dy = "dem_dy", verbose = verbose)
     rain_m <- as_map(rain, "rain")
     infil_m <- as_map(infiltration, "infil")
     man_m <- as_map(manning, "man")
@@ -351,7 +368,8 @@ hazard_pluvial_flood <- function(dem,
         if (is.numeric(infiltration)) args$infil_value <- infiltration else args$infil <- infil_m
       }
       if (is.numeric(manning)) args$man_value <- manning else args$man <- man_m
-      if (!is.null(nwalkers)) args$nwalkers <- as.integer(nwalkers)
+      if (is.null(nwalkers)) nwalkers <- 25 * terra::ncell(r)
+    args$nwalkers <- as.integer(nwalkers)
       do.call(.g, c(list("r.sim.water", c("t", ow)), args, verbose = verbose))
       # Time series names: depth.<minute>, disch.<minute>
       maps <- rgrass::execGRASS("g.list", type = "raster", pattern = "depth.*", intern = TRUE)
@@ -361,7 +379,9 @@ hazard_pluvial_flood <- function(dem,
                                         "for the SIMWE time step. Increase them.", call. = FALSE)
       last_minute <- max(steps)
       # SIMWE leaves its loop once every walker has left the area: steady state.
-      steady <- last_minute + output_step <= duration
+      # A run that uses its full duration ends at duration - 1 (iteration-based
+      # labels), so require a margin of two output steps.
+      steady <- last_minute + 2 * output_step <= duration
       if (!steady) {
         warning("The run reached 'duration' (", duration, " SIMWE minutes) before all walkers left ",
                 "the area: steady state is not confirmed. Increase 'duration'.", call. = FALSE)
