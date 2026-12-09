@@ -1,22 +1,96 @@
 # Roadmap
 
-Planned work after rgeoproc 0.1.0. The prototypes below exist in the private R_raster archive and were left out of 0.1.0 because they are incomplete or are analysis scripts rather than reusable functions.
+Candidate functions for rgeoproc 0.2.0, assessed on 2026-12-09. They come from two places: the development prototypes left out of 0.1.0, and scripts written after R_raster (2023 to 2025) for dataset preparation and hazard analysis. Neither source is public. Each candidate is judged on fit with the package (file-to-file geoprocessing for large raster, vector and NetCDF data, with hazard and risk helpers), effort, and what has to be resolved before it can be called stable.
 
-## Development prototypes
+## Summary
 
-| Prototype | Purpose | State in R_raster | What it needs before inclusion |
-|---|---|---|---|
-| `fRasterHazardPluvialFlood_DEVELOP.R` | Pluvial flood depth and velocity from a DEM, rainfall and soil maps with GRASS `r.sim.water`, with Green-Ampt infiltration | Prototype, depends on `rgrass7`, test data (Rimini LiDAR, ERA5 rainfall) kept alongside | Port to `rgrass`, separate infiltration (reuse `soil_green_ampt()`) from routing, define inputs and units, a small synthetic test case, validation against a reference run |
-| `fRasterFitFunction_DEVELOP.R` | Per-cell fitting of damage or response functions (e.g. expected annual damage) across a raster stack | Prototype with many dependencies (`drc`, `aomisc`, `mosaic`, `nlme`, `rasterVis`) | Choose one fitting back end, express as a `terra::app()` call, document the functional forms, drop plotting dependencies |
-| `GRASSFloodHazardModelling.R` | Script driving GRASS flood simulations and animations | Analysis script with hard-coded paths | Fold the reusable part into the pluvial flood function above, leave plotting out |
+| Priority | Proposed function | Source | Effort | Status before work |
+|---|---|---|---|---|
+| 1 | `raster_return_levels()` | Per-cell GEV fitting scripts (2024) | Medium | Working prototype; tiling and flipped-tile workarounds |
+| 1 | `nc_block_maxima()` | CDO annual-maximum script (2023) | Low | Trivial |
+| 2 | `risk_ead()` | `fRasterFitFunction_DEVELOP.R` | Medium | Prototype; method to be replaced |
+| 2 | `hazard_damage_wind()` | `fRasterFitFunction_DEVELOP.R` | Low | Prototype; reference to verify |
+| 3 | `vector_line_density()` | Road-density script (2023) | Low | Working script |
+| 3 | Enhancements to 0.1.0 functions | Newer copies of ported functions | Low | Working variants |
+| 4 | `hazard_pluvial_flood()` and `raster_depressions()` | `fRasterHazardPluvialFlood_DEVELOP.R`, `GRASSFloodHazardModelling.R` | Medium to high | Stub plus a working script; needs validation |
+| 5 | `raster_from_wms()` | WMS download scripts (2024) | Low | Working scripts, dataset-specific |
+| No | Dataset-specific workflows | Country extraction, urban/rural split, summaries | None | Better as vignette examples |
 
-## Scripts not ported
+## 1. Return levels from annual maxima
 
-`fComputeLineDensity.R`, `fCreateGPKG.R`, `fCreateNetCDF.R`, `fVectorGetOSMdata.R`, `fWMStoTIFF.R`, `fNetCDFClip_RUN.R`, `fRasterMosaic_Loop.R` and `fNetCDFClip_gdalrasterize.R` are run scripts or superseded variants. Candidates for future functions: a WMS-to-GeoTIFF downloader (`fWMStoTIFF.R`, via `gdal_translate` on a WMS XML description) and an OpenStreetMap extractor (`fVectorGetOSMdata.R`, via `osmdata`).
+**Source.** Scripts fitting a GEV distribution per cell to stacks of annual maxima (agricultural stress index, heatwave duration and intensity), writing one return-level raster per return period, with follow-up scripts that flip some output tiles and clamp values to 0 to 100.
+
+**Proposed API.** `raster_return_levels(input, return_periods, out_dir, distribution = "gev", method = c("lmoments", "mle"), min_years = 20, bounds = NULL, diagnostics = TRUE)`, plus `nc_block_maxima(files, block = "year", fun = "max")` to build the input from a daily or monthly NetCDF series (`terra::tapp()`, or CDO when available).
+
+**Assessment.** High value and a direct fit: return levels are a core output of hazard work and the scripts already exist. The port also removes two real defects:
+
+- **Flipped tiles.** Some output tiles came out flipped vertically "for some weird reason" and were fixed by hand afterwards. The cause was not identified. Rebuilding a regular raster from `as.array()` output with `matrix(..., byrow = FALSE)` and `rast(vals = )`, as the scripts do, keeps the correct cell order (checked on 2026-12-09). The more likely suspect is how individual `cdo distgrid` tiles were read, for example with a different latitude orientation. A `terra::app()` implementation needs neither the tiles nor the manual reconstruction, and a cell-order test on a global grid becomes part of the acceptance tests.
+- **Memory.** `as.array()` loads the whole stack, which is why the inputs had to be pre-split with `cdo distgrid`. `terra::app()` works block by block, so the split is no longer needed.
+
+**Before it is stable.**
+
+- Fit with 'lmom' (L-moments, pure R, fast). Make MLE through 'extRemes' an optional extra.
+- Write the shape parameter, the number of valid years and a fit-failure flag as diagnostic layers.
+- Return NA for all-zero, constant and too-short series.
+- Document that a stationary GEV is assumed, and the effect of the record length on long return periods.
+- Replace the post-hoc 0 to 100 clamp with an explicit `bounds` argument that is reported, not hidden.
+- Stop hard-coding EPSG:4326.
+
+**Tests.** Recover known parameters from synthetic GEV samples, check cell order on a non-square raster, and check the NA and short-record cases.
+
+## 2. Damage and expected annual damage
+
+**Source.** `fRasterFitFunction_DEVELOP.R`. It is an analysis script rather than a function, and does two separable things.
+
+**`hazard_damage_wind(hazard, exposure = NULL, v_thresh, v_half, units)`.** A cubic sigmoid damage fraction, \(f = v_n^3 / (1 + v_n^3)\) with \(v_n = \max(v - v_{thresh}, 0) / (v_{half} - v_{thresh})\), applied to wind-speed rasters and optionally multiplied by exposure. The prototype uses 92 and 269 km/h. This is the functional form usually attributed to Emanuel (2011), but the reference and default parameters must be verified before release (TODO-verify). Low effort, with a vectorised `terra` implementation as for `hazard_depth_velocity()`.
+
+**`risk_ead(damage, return_periods, tails = c("truncate", "extend"))`.** Expected annual damage per cell, integrated over annual exceedance probability. The prototype fits an exponential decay to six points per cell with 'drc' and integrates it from probability 0 to 1. That approach needs to be replaced rather than ported:
+
+- **Dependencies.** It depends on 'aomisc', which is not on CRAN, and on 'mosaic', 'mosaicCalc' and 'nlme'.
+- **Speed.** It runs one nonlinear fit per cell.
+- **Extrapolation.** Integrating up to probability 1 extrapolates the fitted curve to events every year, which the data do not constrain.
+
+The replacement uses the trapezoidal rule over the supplied return periods in `terra::app()`, with explicit and documented tail choices (no damage beyond the most frequent event, or a stated extension). This is the standard risk-curve integration and needs no fitting. Medium effort, mostly in documenting the tail conventions.
+
+## 3. Small additions and enhancements
+
+- **`vector_line_density(lines, ref = NULL, res = NULL, output, unit = "m")`.** Line length per cell (e.g. road density for exposure), with `terra::rasterizeGeom(fun = "length")`, from the road-density script. Low effort.
+- **`raster_rescale(normalised_sum = )`.** A newer copy of `fRasterScaleResample()` added sum normalisation, as already exists in `raster_reproject()` and `raster_align()`. Adding it to `raster_rescale()` keeps the API consistent.
+- **Multi-file input to `nc_zonal_stats()`.** A newer copy of `fNetCDF_ZonalStats()` accepted one file per time step (monthly PM2.5 and night lights), with dates taken from file names. The same pattern recurs in several summary scripts. The plan is to accept a vector of files and an optional `dates` argument.
+
+## 4. Pluvial flood simulation
+
+**Source.** `fRasterHazardPluvialFlood_DEVELOP.R` is a stub: the inputs are documented but the function hard-codes a file name and a rainfall of 150 mm/h, and it ends with a to-do list. The working logic is in `GRASSFloodHazardModelling.R`, which runs GRASS `r.sim.water` with tuned settings (`diffusion_coeff = 1.5`, `hmax` = a quarter of the cell size, `nwalkers` = half the cell count) and exports the depth and discharge time series.
+
+**Proposed API.** `hazard_pluvial_flood(dem, rain, duration, out_dir, infiltration = NULL, manning = 0.1, output_step = 10, nwalkers = NULL, ncores = 1)`, writing depth (m) and discharge time series and their maxima. `infiltration` accepts a constant rate or a raster, so the conductivity from `soil_green_ampt()` (cm/h, converted to mm/h) can be used directly. A separate `raster_depressions(dem)` (GRASS `r.fill.dir`, depth = filled DEM minus DEM) would give the cheap "bathtub" screening of ponding areas that the stub was heading towards.
+
+**Assessment.** A good thematic fit: it would close the chain from DEM, rainfall and soil to depth and velocity, then to `hazard_depth_velocity()`. It is also the riskiest candidate:
+
+- **Stochastic results.** `r.sim.water` is a path-sampling (Monte Carlo) model, so results depend on `nwalkers` and the random seed.
+- **Cost.** Runtime and memory grow quickly with grid size.
+- **No velocity output.** The model writes discharge, not velocity, so velocity must be derived as \(v = Q / (h \, \Delta x)\). That is an approximation and must be documented as one.
+- **Constant infiltration.** The infiltration rate is constant in time, so Green-Ampt dynamics are not represented.
+
+**Before it is stable.** A synthetic test (tilted plane with a closed depression and a known storage volume), a mass-balance check, fixed seeds for reproducibility, and comparison with one reference run (the Rimini test data in the legacy archive are a candidate). Effort: medium to high, mostly in validation.
+
+## 5. WMS download
+
+**Source.** Scripts that download FAO GIEWS ASIS layers (agricultural stress index, drought intensity, vegetation health) by passing WMS GetMap URLs to `gdal_translate`.
+
+**Proposed API.** `raster_from_wms(url, layer, bbox, res, crs = "EPSG:4326", output, time = NULL)`. It writes a GDAL WMS XML description with tiling and caching, which is more robust than a single global GetMap request of 40320 by 14673 pixels, and converts it with `gdal_utils("translate")`.
+
+**Assessment.** Useful and low effort, but tests need network access, so they must be skipped offline. Each data provider's terms of use apply. The dataset-specific loops (products, seasons, years) stay as scripts.
+
+## Not proposed as functions
+
+- **Country extraction workflows** (`extractCountry_*.R`, about 15 scripts). The same chain runs everywhere: clip to a country, fix the CRS, reproject, rescale, align to a reference grid. Every step is now a single rgeoproc call, so this belongs in a vignette ("harmonising a dataset onto a reference grid for one country") rather than in a do-everything function.
+- **Urban/rural population split** with GHS-SMOD classes. This is `raster_reclassify()` followed by `raster_calc()`. The class codes are specific to the dataset, so it is better as a vignette example.
+- **NetCDF-to-GeoTIFF conversions** (GLDAS, CRU). Already covered by `raster_compress()` on a NetCDF subdataset or by `terra::writeRaster()`. One relevant note: GLDAS soil fractions are 0 to 1, so they need multiplying by 100 before `soil_green_ampt()`, which now says so.
+- **Project-specific analysis** (SPI histogram exploration, HCWI comparison scripts, OpenStreetMap road extraction from Geofabrik extracts). Out of scope for a general geoprocessing package.
 
 ## Other planned work
 
-- Open questions on the Green-Ampt parameter table (see PORTING.md) resolved and documented.
-- A vignette with an end-to-end example (clip, align, zonal statistics).
-- `pkgdown` site and GitHub Actions `R CMD check` on Linux, macOS and Windows.
-- Consider CRAN submission once the API settles (needs a CRAN-compatible maintainer email).
+- Remove the deprecated legacy `f*()` aliases in 0.2.0, as announced in 0.1.0.
+- Add a vignette with an end-to-end example (clip, align, zonal statistics) and the country-extraction workflow above.
+- Add a `pkgdown` site and GitHub Actions `R CMD check` on Linux, macOS and Windows.
+- Consider CRAN submission once the API settles; this needs a CRAN-compatible maintainer email.
