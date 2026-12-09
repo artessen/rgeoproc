@@ -1,3 +1,13 @@
+# rgeoproc (development version)
+
+Changes to `hazard_pluvial_flood()` from the Tier 1 validation (see `validation/TIER1_REPORT.md`):
+
+- The outermost ring of cells was dropped (NULL slope derivatives); `r.slope.aspect` now runs with `-e`.
+- Default `output_step` is now 1 minute: SIMWE does not write its final state with time-series output, and a coarse interval missed the steady state.
+- Default `nwalkers` is now 25 per cell; the GRASS default of 2 per cell biased steady depth by about 7 %.
+- The steady-state flag no longer marks a run that used its full duration as steady.
+- Documented that closed depressions never reach steady state and that open domain edges lose water through diffusion.
+
 # rgeoproc 0.2.2
 
 - Every exported function has a runnable example, using small synthetic files shipped in `inst/extdata` (a DEM, districts, rain gauges, roads, a monthly NetCDF and annual wind maxima). Examples that need GRASS GIS, CDO or network access are not run.

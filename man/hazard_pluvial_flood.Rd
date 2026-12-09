@@ -12,7 +12,7 @@ hazard_pluvial_flood(
   prefix = NULL,
   infiltration = NULL,
   manning = 0.1,
-  output_step = 10,
+  output_step = 1,
   nwalkers = NULL,
   diffusion_coeff = 1.5,
   hmax = NULL,
@@ -42,11 +42,17 @@ a raster path.}
 
 \item{manning}{Manning's roughness: a number or a raster path.}
 
-\item{output_step}{Interval, in minutes, of the time series used for the
-maxima (and written when \code{save_series = TRUE}).}
+\item{output_step}{Interval, in SIMWE minutes, of the time series used
+for the maxima (and written when \code{save_series = TRUE}). SIMWE does not
+write its final state when writing a time series, so the last output can
+precede the steady state by up to one interval: keep the default of 1.
+On a test plane, a 5-minute interval read 65 \% of the steady outflow.}
 
-\item{nwalkers}{Number of walkers. Defaults to twice the number of cells
-(the GRASS default); fewer walkers run faster with more noise.}
+\item{nwalkers}{Number of walkers. Defaults to 25 per cell. In the Tier 1
+validation (VALIDATION.md), the GRASS default of 2 per cell overestimated
+steady depth by about 7 \% with 5 \% spread between seeds, while 25 per
+cell stayed within about 2 \% of the analytical depth. Run time grows
+linearly with the number of walkers.}
 
 \item{diffusion_coeff, hmax}{SIMWE diffusion constant and threshold water
 depth (m) for diffusion. The defaults (1.5 and a quarter of the cell
@@ -106,6 +112,16 @@ The run ends early once all walkers have left the area, i.e. once steady
 state is reached; the result then carries \code{steady_state = TRUE}. If the
 run reaches \code{duration} first, a warning says that steady state was not
 confirmed: increase \code{duration}.
+\itemize{
+\item \strong{Closed depressions never reach steady state.} Walkers that fall into a
+pit never leave, so its depth keeps growing with \code{duration}, past the
+spill level (in the validation, to 1.2 times the fill depth after 480
+SIMWE minutes, with a maximum twice the pit depth). On terrain with
+closed depressions the run ends at \code{duration} with
+\code{steady_state = FALSE}, and depths inside the depressions are not
+meaningful. Use \code{\link[=raster_depressions]{raster_depressions()}} for the ponding depth (filled to
+the spill level) and read this function's results outside them.
+}
 }
 
 \section{Inputs and derived outputs}{

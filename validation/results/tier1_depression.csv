@@ -1,0 +1,4 @@
+"duration_min","steady","last_minute","pit_depth_mean","pit_depth_max","fill_depth_mean","ratio_to_fill","seconds"
+30,TRUE,29,0.095,0.364,0.4,0.239,4.9
+120,TRUE,119,0.214,0.877,0.4,0.534,12.6
+480,FALSE,480,0.483,2.037,0.4,1.207,43.8

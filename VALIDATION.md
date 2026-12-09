@@ -1,6 +1,6 @@
 # Validation plan for `hazard_pluvial_flood()`
 
-Plan drafted on 2026-12-09. Nothing in this plan has been run yet, except where marked as done.
+Plan drafted on 2026-12-09. **Tier 1 was run on 2026-12-09: see `validation/TIER1_REPORT.md`.** Tiers 2 to 4 have not been run yet.
 
 ## What is being validated
 
@@ -15,8 +15,8 @@ Cheap and fully controlled. They run in the package test suite or in `validation
 | Case | Reference solution | Status |
 |---|---|---|
 | Uniform plane, constant rain | Steady unit discharge \(q = r x\); depth \(h = (q n / \sqrt{S})^{3/5}\) | **Done** (0.2.1): discharge 80 to 88 % of \(r x\), depth within 1 % of Manning |
-| Tilted V-catchment (two planes draining to a sloping channel) | Steady outflow equals rain times catchment area; classic overland-flow benchmark of Di Giammarco et al. (1996, doi:10.1016/S0022-1694(96)80014-X) | To do. Take geometry, slopes, roughness and rain rate from the paper, not from memory |
-| Closed depression on a plane | Ponded volume bounded by `raster_depressions()` storage; depth consistent with spill level | To do |
+| Tilted V-catchment (two planes draining to a sloping channel) | Steady outflow equals rain times catchment area; classic overland-flow benchmark of Di Giammarco et al. (1996, doi:10.1016/S0022-1694(96)80014-X) | **Done**: continuity 0.98 to 1.02 |
+| Closed depression on a plane | Ponded volume bounded by `raster_depressions()` storage; depth consistent with spill level | **Done**: fails by design, no steady state in pits |
 
 **Checks.** Outlet discharge against rain times area. Manning depth along flow lines. Convergence with grid size (e.g. 20, 10 and 5 m) and with `nwalkers`. The lateral diffusion loss seen in the 0.2.1 plane test (12 to 20 % on a 10-cell strip) must be quantified as a function of strip width and `diffusion_coeff`, and either corrected or documented as a bias.
 
