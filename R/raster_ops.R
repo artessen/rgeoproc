@@ -19,6 +19,12 @@
 #'   value, or a type-appropriate value (`NaN` for floating point).
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' districts <- system.file("extdata", "districts.gpkg", package = "rgeoproc")
+#' out <- tempfile(fileext = ".tif")
+#' raster_clip(dem, districts, out, crop_to_cutline = TRUE)
+#' terra::rast(out)
 #' @family raster
 #' @export
 raster_clip <- function(input,
@@ -53,7 +59,7 @@ raster_clip <- function(input,
     .gdal("warp", input, output,
           c("-cutline", cut, "-te", .num(ev[c("xmin", "ymin", "xmax", "ymax")]),
             "-tr", .num(terra::res(r)), "-r", "near", "-dstnodata", nodata,
-            "-wo", "CUTLINE_ALL_TOUCHED=TRUE", "-multi", "-wo", "NUM_THREADS=ALL_CPUS",
+            "-wo", "CUTLINE_ALL_TOUCHED=TRUE", "-multi", "-wo", paste0("NUM_THREADS=", .threads()),
             "-overwrite", .co_args(gdal_options)), verbose)
   }
   invisible(output)
@@ -69,6 +75,14 @@ raster_clip <- function(input,
 #' @param value Numeric value to turn into NoData (default 0).
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' r <- terra::rast(dem) > 110
+#' f <- tempfile(fileext = ".tif")
+#' terra::writeRaster(r, f, datatype = "INT1U")
+#' out <- tempfile(fileext = ".tif")
+#' raster_value_to_nodata(f, out, value = 0)
+#' terra::freq(terra::rast(out))
 #' @family raster
 #' @export
 raster_value_to_nodata <- function(input,
@@ -93,6 +107,11 @@ raster_value_to_nodata <- function(input,
 #' @param output Output path. Defaults to `<input>_nonull.tif`.
 #' @param value Numeric value written in place of NoData (default 0).
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' out <- tempfile(fileext = ".tif")
+#' raster_nodata_to_value(dem, out, value = -1)
+#' sum(is.na(terra::values(terra::rast(out))))
 #' @family raster
 #' @export
 raster_nodata_to_value <- function(input,
@@ -120,6 +139,11 @@ raster_nodata_to_value <- function(input,
 #'   as NoData; if `TRUE` they are kept as valid zeros.
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' out <- tempfile(fileext = ".tif")
+#' raster_mask_binary(dem, out)
+#' terra::freq(terra::rast(out))
 #' @family raster
 #' @export
 raster_mask_binary <- function(input,
@@ -153,6 +177,13 @@ raster_mask_binary <- function(input,
 #' @param field Name of the attribute holding the cell value (default `"DN"`).
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' classes <- tempfile(fileext = ".tif")
+#' raster_reclassify(dem, classes, cbind(c(0, 105, 115), c(105, 115, 200), 1:3), datatype = "INT1U")
+#' out <- tempfile(fileext = ".gpkg")
+#' raster_polygonize(classes, out, field = "class")
+#' sf::st_read(out, quiet = TRUE)
 #' @family raster
 #' @export
 raster_polygonize <- function(input,
@@ -251,6 +282,15 @@ raster_calc <- function(input,
 #' @param method Resampling method used when `align = TRUE`.
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' top <- tempfile(fileext = ".tif")
+#' raster_value_to_nodata(dem, top, value = 0)
+#' filled <- tempfile(fileext = ".tif")
+#' raster_nodata_to_value(dem, filled, value = 0)
+#' out <- tempfile(fileext = ".tif")
+#' raster_overlay(c(top, filled), out)
+#' sum(is.na(terra::values(terra::rast(out))))
 #' @family raster
 #' @export
 raster_overlay <- function(inputs,
@@ -297,6 +337,12 @@ raster_overlay <- function(inputs,
 #' @param datatype Output data type (default `"FLT4S"`).
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' out <- tempfile(fileext = ".tif")
+#' rcl <- cbind(c(0, 105, 115), c(105, 115, 200), c(1, 2, 3))
+#' raster_reclassify(dem, out, rcl, datatype = "INT1U")
+#' terra::freq(terra::rast(out))
 #' @family raster
 #' @export
 raster_reclassify <- function(input,
@@ -331,6 +377,12 @@ raster_reclassify <- function(input,
 #'   cells whose centre is inside (`FALSE`, default)?
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' districts <- system.file("extdata", "districts.gpkg", package = "rgeoproc")
+#' out <- tempfile(fileext = ".tif")
+#' raster_rasterize(districts, dem, out, burn = "population")
+#' terra::freq(terra::rast(out))
 #' @family raster
 #' @export
 raster_rasterize <- function(polygons,
@@ -373,6 +425,12 @@ raster_rasterize <- function(polygons,
 #' @param layer Layer name for `polygons`, if needed.
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' out <- tempfile(fileext = ".tif")
+#' raster_fill_gaps(dem, out, method = "wmean", distance = 2, step = 1)
+#' c(before = sum(is.na(terra::values(terra::rast(dem)))),
+#'   after = sum(is.na(terra::values(terra::rast(out)))))
 #' @family raster
 #' @export
 raster_fill_gaps <- function(input,
@@ -435,6 +493,10 @@ raster_fill_gaps <- function(input,
 #' @param ncores Number of parallel processes (forked; 1 on Windows).
 #' @inheritParams raster_compress
 #' @return The tile paths, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' tiles <- raster_tiles(dem, nx = 2, ny = 2, out_dir = tempfile(), grid = TRUE)
+#' basename(tiles)
 #' @family raster
 #' @export
 raster_tiles <- function(input,
@@ -482,6 +544,11 @@ raster_tiles <- function(input,
 #'   cells?
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' out <- tempfile(fileext = ".gpkg")
+#' raster_centroids(dem, out, values = TRUE)
+#' nrow(sf::st_read(out, quiet = TRUE))
 #' @family raster
 #' @export
 raster_centroids <- function(input,
@@ -502,6 +569,11 @@ raster_centroids <- function(input,
 #' @param dissolve Logical. Merge adjacent cells with the same value?
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' out <- tempfile(fileext = ".gpkg")
+#' raster_grid(dem, out)
+#' nrow(sf::st_read(out, quiet = TRUE))
 #' @family raster
 #' @export
 raster_grid <- function(input,

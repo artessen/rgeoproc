@@ -9,3 +9,8 @@
 ^docs$
 ^pkgdown$
 ^vignettes/.*_cache$
+^VALIDATION\.md$
+^validation$
+^cran-comments\.md$
+^CRAN-SUBMISSION$
+^data-raw$

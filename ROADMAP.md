@@ -112,5 +112,5 @@ The steady state itself checks out. On a uniform 300 m plane (60 mm/h, n = 0.05,
 ## Other planned work
 
 - Done in 0.2.0: legacy `f*()` aliases removed; vignette with the end-to-end, extremes-to-risk, country-extraction and urban/rural examples; GitHub Actions `R CMD check` on Linux, macOS and Windows; pkgdown site.
-- Open: validate `hazard_pluvial_flood()` against a reference flood simulation (section 4).
+- Open: validate `hazard_pluvial_flood()` against a reference flood simulation (section 4); the plan is in VALIDATION.md.
 - Open: consider CRAN submission once the API settles. This is a decision rather than a task, and needs a CRAN-compatible maintainer email.

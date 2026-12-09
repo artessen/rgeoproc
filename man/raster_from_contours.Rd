@@ -40,6 +40,16 @@ The output path, invisibly.
 Interpolates a surface from contour lines with GRASS \code{v.surf.rst}
 (regularised spline with tension).
 }
+\examples{
+\dontrun{
+# Needs GRASS GIS (>= 8) and the rgrass package
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+contours <- sf::st_as_sf(terra::as.contour(terra::rast(dem), nlevels = 10))
+cf <- tempfile(fileext = ".gpkg")
+sf::st_write(contours, cf, quiet = TRUE)
+raster_from_contours(cf, "level", tempfile(fileext = ".tif"), ref = dem)
+}
+}
 \seealso{
 Other grass: 
 \code{\link{hazard_pluvial_flood}()},

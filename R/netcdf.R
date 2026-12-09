@@ -12,6 +12,11 @@
 #' @param time_name Name of the time dimension (default `"time"`).
 #' @return A character vector of date-times, one per time step: `"YYYY-MM-DD"`
 #'   when every step falls at midnight, `"YYYY-MM-DDThh:mm:ss"` otherwise.
+#' @examples
+#' if (requireNamespace("ncdf4", quietly = TRUE) && requireNamespace("CFtime", quietly = TRUE)) {
+#'   nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+#'   head(nc_time(nc))
+#' }
 #' @family netcdf
 #' @export
 nc_time <- function(nc,
@@ -71,6 +76,12 @@ nc_time <- function(nc,
 #' @param crop_to_cutline Logical. Mask cells outside the polygons?
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+#' aoi <- sf::st_sf(geometry = sf::st_as_sfc(sf::st_bbox(c(xmin = 11, xmax = 13, ymin = 45, ymax = 47),
+#'                                                 crs = sf::st_crs(4326))))
+#' out <- nc_clip(nc, aoi, tempfile(fileext = ".nc"))
+#' terra::rast(out)
 #' @family netcdf
 #' @export
 nc_clip <- function(input,
@@ -120,6 +131,14 @@ nc_clip <- function(input,
 #' @inheritParams raster_compress
 #' @return A data frame (polygon attributes plus one column per time step),
 #'   invisibly.
+#' @examples
+#' if (requireNamespace("exactextractr", quietly = TRUE)) {
+#'   nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+#'   aoi <- sf::st_sf(id = 1, geometry = sf::st_as_sfc(sf::st_bbox(c(xmin = 11, xmax = 13,
+#'                   ymin = 45, ymax = 47), crs = sf::st_crs(4326))))
+#'   df <- nc_zonal_stats(aoi, nc, tempfile(fileext = ".csv"))
+#'   df[, 1:4]
+#' }
 #' @family netcdf
 #' @export
 nc_zonal_stats <- function(polygons,
@@ -169,6 +188,14 @@ nc_zonal_stats <- function(polygons,
 #'   `"fldstd1"`, `"fldvar"`, `"fldvar1"`, or `"fldpctl,<p>"`.
 #' @return A data frame with columns `time` and the variable, invisibly. Also
 #'   written to `output`.
+#' @examples
+#' \dontrun{
+#' # Needs the CDO command-line tool
+#' nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+#' aoi <- sf::st_sf(id = 1, geometry = sf::st_as_sfc(sf::st_bbox(c(xmin = 11, xmax = 13,
+#'                 ymin = 45, ymax = 47), crs = sf::st_crs(4326))))
+#' nc_zonal_stats_cdo(aoi, nc, tempfile(fileext = ".csv"))
+#' }
 #' @family netcdf
 #' @export
 nc_zonal_stats_cdo <- function(polygons,
@@ -248,6 +275,13 @@ nc_zonal_stats_cdo <- function(polygons,
 #'   as `<file>_<fun><probs>.gpkg`?
 #' @inheritParams raster_compress
 #' @return The written paths, invisibly.
+#' @examples
+#' if (requireNamespace("ncdf4", quietly = TRUE) && requireNamespace("CFtime", quietly = TRUE)) {
+#'   nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+#'   out <- nc_aggregate_time(nc, fun = "max", start = "2001-01-01", out_dir = tempdir(),
+#'                            overwrite = TRUE)
+#'   terra::rast(out)
+#' }
 #' @family netcdf
 #' @export
 nc_aggregate_time <- function(files,
@@ -317,6 +351,23 @@ nc_aggregate_time <- function(files,
 #' @param out_dir Output directory. Defaults to each file's directory.
 #' @inheritParams raster_compress
 #' @return The written paths, invisibly.
+#' @examples
+#' if (requireNamespace("ncdf4", quietly = TRUE)) {
+#'   # A small station file: 4 stations, 2 time steps
+#'   st <- ncdf4::ncdim_def("stations", "", 1:4, create_dimvar = FALSE)
+#'   tm <- ncdf4::ncdim_def("time", "days since 2000-01-01", 0:1, unlim = TRUE)
+#'   vx <- ncdf4::ncvar_def("station_x_coordinate", "degrees_east", st)
+#'   vy <- ncdf4::ncvar_def("station_y_coordinate", "degrees_north", st)
+#'   vz <- ncdf4::ncvar_def("wl", "m", list(st, tm), missval = -9999)
+#'   f <- tempfile(fileext = ".nc")
+#'   nc <- ncdf4::nc_create(f, list(vz, vx, vy))
+#'   ncdf4::ncvar_put(nc, vx, c(0.1, 0.2, 9.9, 9.8))
+#'   ncdf4::ncvar_put(nc, vy, c(0.1, 0.2, 9.9, 9.8))
+#'   ncdf4::ncvar_put(nc, vz, matrix(c(1, 3, 10, 10, 2, 4, 20, 20), 4))
+#'   ncdf4::nc_close(nc)
+#'   out <- nc_stations_to_grid(f, nrows = 2, ncols = 2, out_dir = tempdir(), overwrite = TRUE)
+#'   terra::rast(out)
+#' }
 #' @family netcdf
 #' @export
 nc_stations_to_grid <- function(files,
@@ -388,6 +439,17 @@ nc_stations_to_grid <- function(files,
 #' @param output Output NetCDF path.
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' if (requireNamespace("ncdf4", quietly = TRUE)) {
+#'   grid <- list(Data = array(1:24, c(2, 3, 4)), xyCoords = list(x = 1:4, y = 1:3),
+#'                Dates = list(start = paste0("2000-01-0", 1:2, " 00:00:00 GMT"),
+#'                             end = paste0("2000-01-0", 2:3, " 00:00:00 GMT")),
+#'                Variable = structure(list(varName = "tas"), units = "K",
+#'                                     description = "air temperature"))
+#'   attr(grid$Data, "dimensions") <- c("time", "lat", "lon")
+#'   out <- griddata_to_nc(grid, tempfile(fileext = ".nc"))
+#'   terra::rast(out)
+#' }
 #' @family netcdf
 #' @export
 griddata_to_nc <- function(grid,

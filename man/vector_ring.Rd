@@ -34,6 +34,11 @@ For each polygon, returns the band between its boundary and its buffer at
 distance \code{width}, i.e. \code{buffer(polygon, width) - polygon}. Attributes are
 kept.
 }
+\examples{
+districts <- system.file("extdata", "districts.gpkg", package = "rgeoproc")
+out <- vector_ring(districts, width = 200, tempfile(fileext = ".gpkg"))
+sf::st_area(sf::st_read(out, quiet = TRUE))
+}
 \seealso{
 Other vector: 
 \code{\link{vector_fill_missing}()},

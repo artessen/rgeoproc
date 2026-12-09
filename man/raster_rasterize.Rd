@@ -45,6 +45,13 @@ Burns a constant or an attribute of a vector layer into a new raster with
 the CRS, extent and resolution of \code{ref}. Cells not covered keep NoData.
 Replaces both \code{fRasterize()} and \code{fFasterize()}.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+districts <- system.file("extdata", "districts.gpkg", package = "rgeoproc")
+out <- tempfile(fileext = ".tif")
+raster_rasterize(districts, dem, out, burn = "population")
+terra::freq(terra::rast(out))
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

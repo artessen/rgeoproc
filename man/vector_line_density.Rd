@@ -46,6 +46,13 @@ Rasterises a line layer (e.g. roads, rivers, power lines) as the total
 line length within each cell, or as a density per km\eqn{^2}. The grid is
 taken from \code{ref}, or built over the lines with resolution \code{res}.
 }
+\examples{
+roads <- system.file("extdata", "roads.gpkg", package = "rgeoproc")
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".tif")
+vector_line_density(roads, out, ref = dem, density = TRUE, unit = "km")
+terra::global(terra::rast(out), "max", na.rm = TRUE)
+}
 \seealso{
 Other vector: 
 \code{\link{vector_fill_missing}()},

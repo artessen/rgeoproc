@@ -18,6 +18,12 @@
 #' @return A named character vector of output paths, invisibly:
 #'   `<dem>_catchments.gpkg`, `<dem>_streams.gpkg` and, for each point `i`,
 #'   `<dem>_catchment_<i>.gpkg` and `<dem>_streams_<i>.gpkg`.
+#' @examples
+#' \dontrun{
+#' # Needs GRASS GIS (>= 8) and the rgrass package
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' raster_watershed(dem, out_dir = tempfile(), threshold = 50)
+#' }
 #' @family grass
 #' @export
 raster_watershed <- function(dem,
@@ -93,6 +99,15 @@ raster_watershed <- function(dem,
 #' @param res Output resolution in map units, required when `ref` is `NULL`.
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' \dontrun{
+#' # Needs GRASS GIS (>= 8) and the rgrass package
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' contours <- sf::st_as_sf(terra::as.contour(terra::rast(dem), nlevels = 10))
+#' cf <- tempfile(fileext = ".gpkg")
+#' sf::st_write(contours, cf, quiet = TRUE)
+#' raster_from_contours(cf, "level", tempfile(fileext = ".tif"), ref = dem)
+#' }
 #' @family grass
 #' @export
 raster_from_contours <- function(contours,
@@ -141,6 +156,12 @@ raster_from_contours <- function(contours,
 #' @inheritParams raster_compress
 #' @return The output path (invisibly), or with `volume = TRUE` a list with
 #'   `output`, `volume_m3` and `area_m2`.
+#' @examples
+#' \dontrun{
+#' # Needs GRASS GIS (>= 8) and the rgrass package
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' raster_depressions(dem, tempfile(fileext = ".tif"), volume = TRUE)
+#' }
 #' @family grass
 #' @export
 raster_depressions <- function(dem,
@@ -247,6 +268,14 @@ raster_depressions <- function(dem,
 #'   saved), with attributes `steady_state` (logical) and `last_minute` (last
 #'   SIMWE output time). Depth in m, discharge in m\eqn{^3}/s, velocity in
 #'   m/s.
+#' @examples
+#' \dontrun{
+#' # Needs GRASS GIS (>= 8) and the rgrass package
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' res <- hazard_pluvial_flood(dem, rain = 50, duration = 120, out_dir = tempfile(),
+#'                             output_step = 10)
+#' attr(res, "steady_state")
+#' }
 #' @family grass
 #' @family hazard
 #' @export

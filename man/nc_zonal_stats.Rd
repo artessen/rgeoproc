@@ -52,6 +52,15 @@ GeoPackage with the same table. \code{input} may be several files on the same
 grid (e.g. one file per month or year), stacked in the order given; it may
 also be any raster format, not only NetCDF.
 }
+\examples{
+if (requireNamespace("exactextractr", quietly = TRUE)) {
+  nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+  aoi <- sf::st_sf(id = 1, geometry = sf::st_as_sfc(sf::st_bbox(c(xmin = 11, xmax = 13,
+                  ymin = 45, ymax = 47), crs = sf::st_crs(4326))))
+  df <- nc_zonal_stats(aoi, nc, tempfile(fileext = ".csv"))
+  df[, 1:4]
+}
+}
 \seealso{
 Other netcdf: 
 \code{\link{griddata_to_nc}()},

@@ -1,3 +1,9 @@
+# rgeoproc 0.2.2
+
+- Every exported function has a runnable example, using small synthetic files shipped in `inst/extdata` (a DEM, districts, rain gauges, roads, a monthly NetCDF and annual wind maxima). Examples that need GRASS GIS, CDO or network access are not run.
+- New option `rgeoproc.threads` limits the number of threads GDAL uses for compression and warping (default: all cores).
+- Tests that need GRASS GIS or CDO are skipped on CRAN.
+
 # rgeoproc 0.2.1
 
 - Fixed: vector files are read with `sf::st_read()` instead of `sf::read_sf()`, which needs the 'tibble' package that sf only suggests. 0.2.0 failed on clean installations (all CI jobs failed building the vignette).

@@ -41,6 +41,13 @@ screening of where runoff ponds and how deep it can get before spilling.
 It ignores rainfall amount, infiltration and flow dynamics; use
 \code{\link[=hazard_pluvial_flood]{hazard_pluvial_flood()}} for those.
 }
+\examples{
+\dontrun{
+# Needs GRASS GIS (>= 8) and the rgrass package
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+raster_depressions(dem, tempfile(fileext = ".tif"), volume = TRUE)
+}
+}
 \seealso{
 Other grass: 
 \code{\link{hazard_pluvial_flood}()},

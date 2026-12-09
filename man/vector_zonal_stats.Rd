@@ -56,6 +56,15 @@ Summarises the raster cells covered by each polygon with
 \code{\link[exactextractr:exact_extract]{exactextractr::exact_extract()}}, weighting partially covered cells by
 their covered fraction, and writes the polygons with the result attached.
 }
+\examples{
+if (requireNamespace("exactextractr", quietly = TRUE)) {
+  districts <- system.file("extdata", "districts.gpkg", package = "rgeoproc")
+  dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+  z <- vector_zonal_stats(districts, dem, tempfile(fileext = ".gpkg"), fun = "mean",
+                          field = "mean_elev")
+  sf::st_drop_geometry(z)
+}
+}
 \seealso{
 Other vector: 
 \code{\link{vector_fill_missing}()},

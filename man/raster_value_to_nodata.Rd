@@ -30,6 +30,15 @@ The output path, invisibly.
 Cells equal to \code{value} become NoData, and \code{value} is declared as the NoData
 flag of the output. Cells that were already NoData stay NoData.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+r <- terra::rast(dem) > 110
+f <- tempfile(fileext = ".tif")
+terra::writeRaster(r, f, datatype = "INT1U")
+out <- tempfile(fileext = ".tif")
+raster_value_to_nodata(f, out, value = 0)
+terra::freq(terra::rast(out))
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

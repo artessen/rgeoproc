@@ -31,6 +31,12 @@ The output path, invisibly.
 Writes one line per cell with the x and y coordinates of the cell centre
 and its value, with a header line.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".csv")
+raster_to_xyz(dem, out)
+head(utils::read.csv(out))
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

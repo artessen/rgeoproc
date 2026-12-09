@@ -12,6 +12,11 @@
 #' @param overwrite Logical. Replace `output` if it exists?
 #' @param verbose Logical. Print GDAL progress?
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' out <- tempfile(fileext = ".tif")
+#' raster_compress(dem, out)
+#' terra::rast(out)
 #' @family raster
 #' @export
 raster_compress <- function(input,
@@ -38,6 +43,12 @@ raster_compress <- function(input,
 #' @param crs Target CRS, any form GDAL accepts (e.g. `"EPSG:3857"`).
 #' @param verbose Logical. Print progress?
 #' @return The input path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' f <- tempfile(fileext = ".tif")
+#' file.copy(dem, f)
+#' raster_assign_crs(f, "EPSG:3035")
+#' terra::crs(terra::rast(f), describe = TRUE)$code
 #' @family raster
 #' @export
 raster_assign_crs <- function(input,
@@ -73,6 +84,11 @@ raster_assign_crs <- function(input,
 #'   cells equals the sum of the input cells (for count-like quantities such as
 #'   population).
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' out <- tempfile(fileext = ".tif")
+#' raster_reproject(dem, "EPSG:4326", out, method = "bilinear")
+#' terra::rast(out)
 #' @family raster
 #' @export
 raster_reproject <- function(input,
@@ -89,7 +105,7 @@ raster_reproject <- function(input,
   .check_output(output, overwrite)
   tmp <- if (normalised_sum) tempfile(fileext = ".tif") else output
   .gdal("warp", input, tmp,
-        c("-t_srs", crs, "-r", method, "-multi", "-wo", "NUM_THREADS=ALL_CPUS",
+        c("-t_srs", crs, "-r", method, "-multi", "-wo", paste0("NUM_THREADS=", .threads()),
           "-overwrite", .co_args(gdal_options)), verbose)
   if (normalised_sum) .normalise_sum(input, tmp, output, gdal_options, overwrite)
   invisible(output)
@@ -128,6 +144,13 @@ raster_reproject <- function(input,
 #' @param nodata Output NoData value. Defaults to the NoData value of `ref`,
 #'   then of `input`.
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' coarse <- tempfile(fileext = ".tif")
+#' raster_rescale(dem, 4, coarse, method = "average")
+#' out <- tempfile(fileext = ".tif")
+#' raster_align(coarse, ref = dem, output = out)
+#' terra::compareGeom(terra::rast(out), terra::rast(dem))
 #' @family raster
 #' @export
 raster_align <- function(input,
@@ -157,7 +180,7 @@ raster_align <- function(input,
   opts <- c("-t_srs", terra::crs(r_ref), "-tr", .num(terra::res(r_ref)),
             "-te", .num(e[c("xmin", "ymin", "xmax", "ymax")]), "-r", method,
             if (!is.null(nodata)) c("-dstnodata", nodata),
-            "-multi", "-wo", "NUM_THREADS=ALL_CPUS", "-overwrite", .co_args(gdal_options))
+            "-multi", "-wo", paste0("NUM_THREADS=", .threads()), "-overwrite", .co_args(gdal_options))
   tmp <- if (normalised_sum) tempfile(fileext = ".tif") else output
   .gdal("warp", input, tmp, opts, verbose)
   if (normalised_sum) .normalise_sum(input, tmp, output, gdal_options, overwrite)
@@ -179,6 +202,11 @@ raster_align <- function(input,
 #' @param normalised_sum Logical. Rescale the output so that the sum of its
 #'   cells equals the sum of the input cells (for count-like quantities).
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' out <- tempfile(fileext = ".tif")
+#' raster_rescale(dem, 2, out, method = "average")
+#' dim(terra::rast(out))
 #' @family raster
 #' @export
 raster_rescale <- function(input,
@@ -201,7 +229,7 @@ raster_rescale <- function(input,
   .gdal("warp", input, tmp,
         c("-tr", .num(terra::res(r) * rep_len(scale, 2)), "-te", .num(e[c("xmin", "ymin", "xmax", "ymax")]),
           "-r", method, if (!is.null(nodata)) c("-dstnodata", nodata),
-          "-multi", "-wo", "NUM_THREADS=ALL_CPUS", "-overwrite", .co_args(gdal_options)),
+          "-multi", "-wo", paste0("NUM_THREADS=", .threads()), "-overwrite", .co_args(gdal_options)),
         verbose)
   if (normalised_sum) .normalise_sum(input, tmp, output, gdal_options, overwrite)
   invisible(output)
@@ -218,6 +246,13 @@ raster_rescale <- function(input,
 #' @param output Output GeoTIFF path.
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' d <- tempfile()
+#' tiles <- raster_tiles(dem, 2, 1, out_dir = d)
+#' out <- tempfile(fileext = ".tif")
+#' raster_mosaic(tiles, out)
+#' dim(terra::rast(out))
 #' @family raster
 #' @export
 raster_mosaic <- function(inputs,
@@ -244,6 +279,11 @@ raster_mosaic <- function(inputs,
 #'   ends in `.csv`.
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' out <- tempfile(fileext = ".csv")
+#' raster_to_xyz(dem, out)
+#' head(utils::read.csv(out))
 #' @family raster
 #' @export
 raster_to_xyz <- function(input,

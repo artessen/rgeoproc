@@ -24,6 +24,14 @@ Converts connected groups of cells with the same value into polygons (one
 feature per connected region, as \code{gdal_polygonize}). NoData cells are
 skipped.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+classes <- tempfile(fileext = ".tif")
+raster_reclassify(dem, classes, cbind(c(0, 105, 115), c(105, 115, 200), 1:3), datatype = "INT1U")
+out <- tempfile(fileext = ".gpkg")
+raster_polygonize(classes, out, field = "class")
+sf::st_read(out, quiet = TRUE)
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

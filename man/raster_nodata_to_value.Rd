@@ -30,6 +30,12 @@ The output path, invisibly.
 Every NoData cell is replaced by \code{value}, so the output has no missing
 cells.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".tif")
+raster_nodata_to_value(dem, out, value = -1)
+sum(is.na(terra::values(terra::rast(out))))
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

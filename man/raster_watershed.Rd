@@ -43,6 +43,13 @@ Runs GRASS \code{r.watershed} on a DEM and writes the catchments (polygons) and
 the stream network (lines). With \code{points}, also delineates the upstream
 catchment of each point (\code{r.water.outlet}) and the streams inside it.
 }
+\examples{
+\dontrun{
+# Needs GRASS GIS (>= 8) and the rgrass package
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+raster_watershed(dem, out_dir = tempfile(), threshold = 50)
+}
+}
 \seealso{
 Other grass: 
 \code{\link{hazard_pluvial_flood}()},

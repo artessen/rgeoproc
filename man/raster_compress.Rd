@@ -30,6 +30,12 @@ The output path, invisibly.
 Rewrites a raster as a compressed GeoTIFF (DEFLATE by default) to save disk
 space. Values, grid and CRS are unchanged.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".tif")
+raster_compress(dem, out)
+terra::rast(out)
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

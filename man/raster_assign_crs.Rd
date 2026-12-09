@@ -25,6 +25,13 @@ are untouched: use this to fix a missing or wrong CRS, and
 If the GDAL command-line tool \code{gdal_edit.py} (or \code{gdal_edit}) is available
 the header is edited in place, otherwise the file is rewritten.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+f <- tempfile(fileext = ".tif")
+file.copy(dem, f)
+raster_assign_crs(f, "EPSG:3035")
+terra::crs(terra::rast(f), describe = TRUE)$code
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

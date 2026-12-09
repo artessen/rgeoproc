@@ -31,6 +31,14 @@ nothing was written).
 Reports invalid geometries and repairs them with \code{\link[sf:valid]{sf::st_make_valid()}}.
 Replaces the legacy \code{cleangeo}- and GRASS-based \code{fVectorFixGeometry()}.
 }
+\examples{
+bow <- sf::st_sf(id = 1, geometry = sf::st_sfc(sf::st_polygon(list(rbind(
+  c(0, 0), c(1, 1), c(1, 0), c(0, 1), c(0, 0)))), crs = 3035))
+f <- tempfile(fileext = ".gpkg")
+sf::st_write(bow, f, quiet = TRUE)
+out <- vector_fix_geometry(f, tempfile(fileext = ".gpkg"))
+sf::st_is_valid(sf::st_read(out, quiet = TRUE))
+}
 \seealso{
 Other vector: 
 \code{\link{vector_fill_missing}()},

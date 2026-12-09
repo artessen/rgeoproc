@@ -36,6 +36,16 @@ raster in \code{inputs} that has data there, so earlier rasters overlay later
 ones (as GRASS \code{r.patch}). The output covers the union of the input extents
 on the grid of the first raster.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+top <- tempfile(fileext = ".tif")
+raster_value_to_nodata(dem, top, value = 0)
+filled <- tempfile(fileext = ".tif")
+raster_nodata_to_value(dem, filled, value = 0)
+out <- tempfile(fileext = ".tif")
+raster_overlay(c(top, filled), out)
+sum(is.na(terra::values(terra::rast(out))))
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

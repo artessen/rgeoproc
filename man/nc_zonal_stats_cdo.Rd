@@ -44,6 +44,15 @@ field statistic per time step. On lon-lat grids the statistics are weighted
 by cell area; on projected grids cells are weighted equally.
 Requires the \code{cdo} command-line tool.
 }
+\examples{
+\dontrun{
+# Needs the CDO command-line tool
+nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+aoi <- sf::st_sf(id = 1, geometry = sf::st_as_sfc(sf::st_bbox(c(xmin = 11, xmax = 13,
+                ymin = 45, ymax = 47), crs = sf::st_crs(4326))))
+nc_zonal_stats_cdo(aoi, nc, tempfile(fileext = ".csv"))
+}
+}
 \seealso{
 Other netcdf: 
 \code{\link{griddata_to_nc}()},

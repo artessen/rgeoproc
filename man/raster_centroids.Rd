@@ -22,6 +22,12 @@ The output path, invisibly.
 \description{
 Extract raster cell centres as points
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".gpkg")
+raster_centroids(dem, out, values = TRUE)
+nrow(sf::st_read(out, quiet = TRUE))
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

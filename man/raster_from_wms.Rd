@@ -89,6 +89,14 @@ values matter.
 The terms of use of each service apply, including any limit on bulk
 downloads.
 }
+\examples{
+\dontrun{
+# Needs network access to a WMS server
+raster_from_wms("https://ows.terrestris.de/osm/service", "OSM-WMS",
+                c(12.3, 45.4, 12.4, 45.5), tempfile(fileext = ".tif"),
+                res = 0.0005, format = "image/png", bands = 3, datatype = "Byte")
+}
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},
