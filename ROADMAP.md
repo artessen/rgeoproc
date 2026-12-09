@@ -3,8 +3,10 @@
 **Status (2026-12-09): all candidates below were implemented in rgeoproc
 0.2.0**, with the outcome of each recorded in its section.
 [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md)
-is released as experimental because it fails the mass-balance gate set
-here. The assessment that led to 0.2.0 is kept for reference.
+was first released as experimental after failing the mass-balance gate
+set here. The investigation in section 4 traced that to how SIMWE
+represents time, and the function was reframed as a steady-state tool
+(0.2.1). The assessment that led to 0.2.0 is kept for reference.
 
 Candidate functions for rgeoproc 0.2.0, assessed on 2026-12-09. They
 come from two places: the development prototypes left out of 0.1.0, and
@@ -24,7 +26,7 @@ has to be resolved before it can be called stable.
 | 2 | [`hazard_damage_wind()`](https://artessen.github.io/rgeoproc/reference/hazard_damage_wind.md) | `fRasterFitFunction_DEVELOP.R` | Low | Prototype; reference to verify |
 | 3 | [`vector_line_density()`](https://artessen.github.io/rgeoproc/reference/vector_line_density.md) | Road-density script (2023) | Low | Working script |
 | 3 | Enhancements to 0.1.0 functions | Newer copies of ported functions | Low | Working variants |
-| 4 | [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md) and [`raster_depressions()`](https://artessen.github.io/rgeoproc/reference/raster_depressions.md) | `fRasterHazardPluvialFlood_DEVELOP.R`, `GRASSFloodHazardModelling.R` | Medium to high | Stub plus a working script; needs validation |
+| 4 | [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md) (steady state) and [`raster_depressions()`](https://artessen.github.io/rgeoproc/reference/raster_depressions.md) | `fRasterHazardPluvialFlood_DEVELOP.R`, `GRASSFloodHazardModelling.R` | Medium to high | Stub plus a working script; needs validation |
 | 5 | [`raster_from_wms()`](https://artessen.github.io/rgeoproc/reference/raster_from_wms.md) | WMS download scripts (2024) | Low | Working scripts, dataset-specific |
 | No | Dataset-specific workflows | Country extraction, urban/rural split, summaries | None | Better as vignette examples |
 
@@ -205,18 +207,42 @@ to high, mostly in validation.
 passes its known-volume test (a 5 by 5 pit of 1 m on 10 m cells, 2500
 m3) and is stable.
 [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md)
-is reproducible with a fixed seed, produces no runoff when infiltration
-matches rainfall, and handles raster or constant inputs, but it **fails
-the mass-balance gate** with GRASS 8.4.2. On a gentle synthetic plane at
-60 mm/h, the mean depth at the 4-minute output was 14 mm against 4 mm of
-rain fallen; in the package test, 1570 m3 were stored at minute 5
-against 750 m3 of rain. Output times also follow the internal SIMWE time
-step, and some runs stopped writing after 15 simulated minutes. It is
-released as **experimental**, with a once-per-session warning and the
-finding in its help page. Open work: establish whether the excess comes
-from the GRASS version or from how SIMWE reports time and depth (test
-another GRASS release, read the SIMWE time-step logic), then validate
-against a reference run.
+was reproducible and handled infiltration, but failed the mass-balance
+gate as first written: on a gentle synthetic plane at 60 mm/h, the mean
+depth at the 4-minute output was 14 mm against 4 mm of rain fallen,
+output times followed the internal time step, and runs stopped writing
+early. It was released as experimental.
+
+**Investigation and outcome (0.2.1).** The cause is how SIMWE is
+formulated, not a GRASS defect. In the GRASS 8.4.2 source
+(`raster/r.sim/simlib`):
+
+- **What is accumulated.** Walkers accumulate the Manning flux quantity
+  (h^{5/3}), and depth is written as its 3/5 power (`output.c`), so
+  volume is not the conserved quantity.
+- **Walker velocity.** Without a depth input, walkers move with the
+  Manning velocity of a 1 m deep flow (`hh = 1` in `input.c`), far
+  faster than shallow sheet flow, so the rising limb is too fast and
+  storage overshoots the rain fallen.
+- **Time labels.** Each iteration is labelled as four internal time
+  steps (`timec = 4` for water).
+- **Early stop.** The loop exits once no walker remains in the area
+  (`nwalka == 0`), which is steady state. That explains the early end of
+  the output.
+
+The steady state itself checks out. On a uniform 300 m plane (60 mm/h, n
+= 0.05, S = 0.02), steady discharge was 80 to 88 % of rain times
+contributing area, the shortfall being lateral diffusion out of the
+10-cell test strip, and the depth at the outlet matched the Manning
+relation (h = (q n / )^{3/5}) (0.01884 m simulated against 0.0189 m).
+The function is therefore documented as a steady-state tool: equilibrium
+depth, discharge and velocity under a sustained rainfall excess rate. It
+is not a storm hydrograph, and it overestimates flooding for storms
+shorter than the time runoff takes to cross the area. It reports
+`steady_state` and warns when `duration` ends the run first. Its tests
+now check continuity and the Manning relation at steady state,
+reproducibility, zero runoff and the not-steady warning. Still open:
+validation against a reference flood simulation.
 
 ## 5. WMS download
 
@@ -276,9 +302,9 @@ Live tests run only with `RGEOPROC_NETWORK_TESTS=true`.
   end-to-end, extremes-to-risk, country-extraction and urban/rural
   examples; GitHub Actions `R CMD check` on Linux, macOS and Windows;
   pkgdown site.
-- Open: resolve the
+- Open: validate
   [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md)
-  mass-balance issue (section 4).
+  against a reference flood simulation (section 4).
 - Open: consider CRAN submission once the API settles. This is a
   decision rather than a task, and needs a CRAN-compatible maintainer
   email.

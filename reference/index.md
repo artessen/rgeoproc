@@ -102,14 +102,14 @@
 - [`hazard_depth_velocity()`](https://artessen.github.io/rgeoproc/reference/hazard_depth_velocity.md)
   : Classify flood hazard from depth and velocity (H1 to H6)
 - [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md)
-  : Simulate pluvial (surface water) flooding with GRASS r.sim.water
+  : Steady-state surface-water flooding with GRASS r.sim.water
 - [`soil_green_ampt()`](https://artessen.github.io/rgeoproc/reference/soil_green_ampt.md)
   : Green-Ampt infiltration parameters from soil texture
 
 ## GRASS GIS wrappers
 
 - [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md)
-  : Simulate pluvial (surface water) flooding with GRASS r.sim.water
+  : Steady-state surface-water flooding with GRASS r.sim.water
 - [`raster_depressions()`](https://artessen.github.io/rgeoproc/reference/raster_depressions.md)
   : Depth of closed depressions in a DEM (GRASS GIS)
 - [`raster_from_contours()`](https://artessen.github.io/rgeoproc/reference/raster_from_contours.md)

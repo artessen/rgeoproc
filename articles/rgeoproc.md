@@ -47,11 +47,9 @@ pop_aoi <- raster_align(file.path(d, "pop.tif"), ref = dem_aoi, output = file.pa
 z <- vector_zonal_stats(file.path(d, "districts.gpkg"), dem_aoi, file.path(d, "districts_dem.gpkg"),
                         fun = "mean", field = "mean_elev")
 sf::st_drop_geometry(z)
-#> # A tibble: 2 × 2
-#>      id mean_elev
-#> * <int>     <dbl>
-#> 1     1      498.
-#> 2     2      509.
+#>   id mean_elev
+#> 1  1    498.50
+#> 2  2    508.59
 ```
 
 ## From annual maxima to expected annual damage

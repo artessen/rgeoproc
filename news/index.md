@@ -1,5 +1,24 @@
 # Changelog
 
+## rgeoproc 0.2.1
+
+- Fixed: vector files are read with
+  [`sf::st_read()`](https://r-spatial.github.io/sf/reference/st_read.html)
+  instead of
+  [`sf::read_sf()`](https://r-spatial.github.io/sf/reference/st_read.html),
+  which needs the ‘tibble’ package that sf only suggests. 0.2.0 failed
+  on clean installations (all CI jobs failed building the vignette).
+- [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md)
+  is reframed as a steady-state tool. The 0.2.0 “mass-balance failure”
+  was traced to how SIMWE works: it accumulates the Manning flux
+  (h^{5/3}), moves walkers at the velocity of 1 m deep flow and labels
+  each iteration as four time steps, so its approach to steady state is
+  not a physical hydrograph, while the steady state is consistent with
+  continuity and Manning. The function now returns `steady_state` and
+  `last_minute` attributes, warns when the run ends before steady state,
+  gives a clearer error when the run is too short to write any output,
+  and no longer warns on every session. See ROADMAP.md, section 4.
+
 ## rgeoproc 0.2.0
 
 ### New functions
@@ -25,11 +44,10 @@
   line length or density per cell (e.g. roads).
 - [`raster_depressions()`](https://artessen.github.io/rgeoproc/reference/raster_depressions.md):
   depth and volume of closed depressions (GRASS `r.fill.dir`).
-- [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md)
-  (experimental): surface-water flooding with GRASS `r.sim.water`,
-  writing maximum depth, discharge and derived velocity. It fails a
-  mass-balance check with GRASS 8.4.2 and is not validated; see its help
-  page.
+- [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md):
+  surface-water flooding with GRASS `r.sim.water`, writing maximum
+  depth, discharge and derived velocity (released as experimental; see
+  0.2.1).
 - [`raster_from_wms()`](https://artessen.github.io/rgeoproc/reference/raster_from_wms.md):
   tiled download of a WMS layer to GeoTIFF through GDAL, with correct
   axis order for WMS 1.3.0.
