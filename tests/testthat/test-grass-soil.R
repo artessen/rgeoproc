@@ -1,4 +1,5 @@
 skip_if_no_grass <- function() {
+  skip_on_cran()
   skip_if_not_installed("rgrass")
   skip_if_not(has_cmd("grass"), "GRASS GIS not installed")
 }

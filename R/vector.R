@@ -24,6 +24,14 @@
 #' @inheritParams raster_compress
 #' @return The polygons with the statistics attached (`sf`), invisibly. Also
 #'   written to `output`.
+#' @examples
+#' if (requireNamespace("exactextractr", quietly = TRUE)) {
+#'   districts <- system.file("extdata", "districts.gpkg", package = "rgeoproc")
+#'   dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#'   z <- vector_zonal_stats(districts, dem, tempfile(fileext = ".gpkg"), fun = "mean",
+#'                           field = "mean_elev")
+#'   sf::st_drop_geometry(z)
+#' }
 #' @family vector
 #' @export
 vector_zonal_stats <- function(polygons,
@@ -65,6 +73,13 @@ vector_zonal_stats <- function(polygons,
 #' @inheritParams raster_compress
 #' @return The output path, invisibly (`NULL` if nothing needed fixing and
 #'   nothing was written).
+#' @examples
+#' bow <- sf::st_sf(id = 1, geometry = sf::st_sfc(sf::st_polygon(list(rbind(
+#'   c(0, 0), c(1, 1), c(1, 0), c(0, 1), c(0, 0)))), crs = 3035))
+#' f <- tempfile(fileext = ".gpkg")
+#' sf::st_write(bow, f, quiet = TRUE)
+#' out <- vector_fix_geometry(f, tempfile(fileext = ".gpkg"))
+#' sf::st_is_valid(sf::st_read(out, quiet = TRUE))
 #' @family vector
 #' @export
 vector_fix_geometry <- function(input,
@@ -108,6 +123,11 @@ vector_fix_geometry <- function(input,
 #'   check that neighbours are informative?
 #' @inheritParams raster_compress
 #' @return The filled layer (`sf`), invisibly. Also written to `output`.
+#' @examples
+#' g <- sf::st_make_grid(sf::st_as_sfc(sf::st_bbox(c(xmin = 0, ymin = 0, xmax = 3, ymax = 3))), n = 3)
+#' p <- sf::st_sf(v = c(1, 2, 3, 4, NA, 6, 7, 8, 9), geometry = g)
+#' filled <- vector_fill_missing(p, "v", tempfile(fileext = ".gpkg"))
+#' filled$v
 #' @family vector
 #' @export
 vector_fill_missing <- function(input,
@@ -173,6 +193,10 @@ vector_fill_missing <- function(input,
 #' @param ncores Number of parallel processes (forked; 1 on Windows).
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' districts <- system.file("extdata", "districts.gpkg", package = "rgeoproc")
+#' out <- vector_ring(districts, width = 200, tempfile(fileext = ".gpkg"))
+#' sf::st_area(sf::st_read(out, quiet = TRUE))
 #' @family vector
 #' @export
 vector_ring <- function(input,
@@ -210,6 +234,10 @@ vector_ring <- function(input,
 #' @param output Output path. Defaults to `<input>_reprojected.<ext>`.
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' districts <- system.file("extdata", "districts.gpkg", package = "rgeoproc")
+#' out <- vector_reproject(districts, "EPSG:4326", tempfile(fileext = ".gpkg"))
+#' sf::st_crs(sf::st_read(out, quiet = TRUE))$epsg
 #' @family vector
 #' @export
 vector_reproject <- function(input,
@@ -242,6 +270,12 @@ vector_reproject <- function(input,
 #' @param layer Layer name for `lines`, if needed.
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' roads <- system.file("extdata", "roads.gpkg", package = "rgeoproc")
+#' dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#' out <- tempfile(fileext = ".tif")
+#' vector_line_density(roads, out, ref = dem, density = TRUE, unit = "km")
+#' terra::global(terra::rast(out), "max", na.rm = TRUE)
 #' @family vector
 #' @export
 vector_line_density <- function(lines,

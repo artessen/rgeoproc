@@ -21,6 +21,12 @@ strings with 'CFtime', honouring the CF calendar (\code{standard}, \code{gregori
 \code{proleptic_gregorian}, \code{julian}, \code{noleap}/\verb{365_day}, \code{all_leap}/\verb{366_day},
 \verb{360_day}). Also supports absolute axes such as \code{"day as \%Y\%m\%d.\%f"}.
 }
+\examples{
+if (requireNamespace("ncdf4", quietly = TRUE) && requireNamespace("CFtime", quietly = TRUE)) {
+  nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+  head(nc_time(nc))
+}
+}
 \seealso{
 Other netcdf: 
 \code{\link{griddata_to_nc}()},

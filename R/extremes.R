@@ -20,6 +20,12 @@
 #' @param time_name Name of the time dimension.
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' if (requireNamespace("ncdf4", quietly = TRUE) && requireNamespace("CFtime", quietly = TRUE)) {
+#'   nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+#'   out <- nc_block_maxima(nc, tempfile(fileext = ".tif"))
+#'   names(terra::rast(out))
+#' }
 #' @family extremes
 #' @export
 nc_block_maxima <- function(files,
@@ -124,6 +130,13 @@ nc_block_maxima <- function(files,
 #' @references Hosking, J. R. M.: L-moments: analysis and estimation of
 #'   distributions using linear combinations of order statistics, J. R. Stat.
 #'   Soc. B, 52, 105-124, 1990.
+#' @examples
+#' if (requireNamespace("lmom", quietly = TRUE)) {
+#'   am <- system.file("extdata", "wind_annual_max.tif", package = "rgeoproc")
+#'   rl <- raster_return_levels(am, c(10, 100), out_dir = tempfile(), prefix = "wind")
+#'   terra::rast(rl[["RP100"]])
+#'   terra::rast(rl[["diagnostics"]])[["shape"]]
+#' }
 #' @family extremes
 #' @export
 raster_return_levels <- function(input,

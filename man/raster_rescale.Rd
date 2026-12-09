@@ -43,6 +43,12 @@ Multiplies the cell size of a raster by \code{scale} (e.g. \code{scale = 2} doub
 the cell size, halving the number of rows and columns) while keeping its
 extent and CRS.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".tif")
+raster_rescale(dem, 2, out, method = "average")
+dim(terra::rast(out))
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

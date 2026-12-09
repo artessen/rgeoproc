@@ -49,6 +49,14 @@ resolution of \code{ref}, so the two can be combined cell by cell.
 Unlike the legacy \code{fRasterCompatible()}, the input is never overwritten by
 default. If \code{input} already matches \code{ref} it is copied to \code{output} unchanged.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+coarse <- tempfile(fileext = ".tif")
+raster_rescale(dem, 4, coarse, method = "average")
+out <- tempfile(fileext = ".tif")
+raster_align(coarse, ref = dem, output = out)
+terra::compareGeom(terra::rast(out), terra::rast(dem))
+}
 \seealso{
 Other raster: 
 \code{\link{raster_assign_crs}()},

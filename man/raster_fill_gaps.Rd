@@ -51,6 +51,13 @@ Valid cells are never modified. This is a terra re-implementation of the
 GRASS \code{r.fill.stats} approach used by the legacy \code{fRasterFillNulls()}, so
 GRASS is no longer needed; values can differ slightly from \code{r.fill.stats}.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".tif")
+raster_fill_gaps(dem, out, method = "wmean", distance = 2, step = 1)
+c(before = sum(is.na(terra::values(terra::rast(dem)))),
+  after = sum(is.na(terra::values(terra::rast(out)))))
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

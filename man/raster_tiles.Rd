@@ -38,6 +38,11 @@ The tile paths, invisibly.
 Cuts a raster into \code{nx} by \code{ny} tiles of (nearly) equal size, written as
 \verb{<input>_<xoff>.<yoff>.<xsize>.<ysize>_tile.tif} in \code{out_dir}.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+tiles <- raster_tiles(dem, nx = 2, ny = 2, out_dir = tempfile(), grid = TRUE)
+basename(tiles)
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

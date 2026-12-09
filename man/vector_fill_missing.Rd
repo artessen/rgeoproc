@@ -45,6 +45,12 @@ neighbours are filled first, and filled values are used in later
 iterations. Polygons with no valued neighbour at all (e.g. islands) stay
 \code{NA} and trigger a warning.
 }
+\examples{
+g <- sf::st_make_grid(sf::st_as_sfc(sf::st_bbox(c(xmin = 0, ymin = 0, xmax = 3, ymax = 3))), n = 3)
+p <- sf::st_sf(v = c(1, 2, 3, 4, NA, 6, 7, 8, 9), geometry = g)
+filled <- vector_fill_missing(p, "v", tempfile(fileext = ".gpkg"))
+filled$v
+}
 \seealso{
 Other vector: 
 \code{\link{vector_fix_geometry}()},

@@ -19,6 +19,7 @@ test_that("nc_zonal_stats returns one column per time step", {
 })
 
 test_that("nc_zonal_stats_cdo computes field means", {
+  skip_on_cran()
   skip_if_not(has_cmd("cdo"))
   df <- nc_zonal_stats_cdo(nc_poly(), make_nc(), tempfile(fileext = ".csv"))
   expect_equal(df$pr, c(1, 2, 3))

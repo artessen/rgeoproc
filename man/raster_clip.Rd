@@ -48,6 +48,13 @@ the cells outside the polygons. The output stays on the input grid: the
 clipping window is snapped outwards to whole input cells, so no resampling
 takes place.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+districts <- system.file("extdata", "districts.gpkg", package = "rgeoproc")
+out <- tempfile(fileext = ".tif")
+raster_clip(dem, districts, out, crop_to_cutline = TRUE)
+terra::rast(out)
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

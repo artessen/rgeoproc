@@ -5,6 +5,10 @@
 #' DEFLATE-compressed, BigTIFF-safe, multi-threaded GeoTIFF creation options,
 #' used as the default `gdal_options` of every function that writes a raster.
 #'
+#' GDAL compression and warping use all CPU cores by default. Set
+#' `options(rgeoproc.threads = 2)` (or any number, or `"ALL_CPUS"`) to limit
+#' them, e.g. on shared machines.
+#'
 #' @param predictor GDAL `PREDICTOR` value: 1 (none), 2 (horizontal
 #'   differencing, good for integers) or 3 (floating point).
 #' @param zlevel DEFLATE compression level (1 to 9).
@@ -15,9 +19,12 @@
 #' @export
 gdal_co <- function(predictor = 1,
                     zlevel = 9) {
-  c("NUM_THREADS=ALL_CPUS", "BIGTIFF=IF_SAFER", "COMPRESS=DEFLATE",
+  c(paste0("NUM_THREADS=", .threads()), "BIGTIFF=IF_SAFER", "COMPRESS=DEFLATE",
     paste0("PREDICTOR=", predictor), paste0("ZLEVEL=", zlevel), "TILED=YES")
 }
+
+# Number of GDAL threads: option rgeoproc.threads, default all cores.
+.threads <- function() as.character(getOption("rgeoproc.threads", "ALL_CPUS"))
 
 # Reading...
 .msg <- function(verbose, ...) if (isTRUE(verbose)) message(...)

@@ -9,6 +9,7 @@ vignette: >
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(rgeoproc.threads = 2)
 has_extras <- requireNamespace("exactextractr", quietly = TRUE) && requireNamespace("lmom", quietly = TRUE)
 knitr::opts_chunk$set(eval = has_extras)
 ```

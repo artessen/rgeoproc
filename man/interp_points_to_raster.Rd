@@ -47,6 +47,15 @@ Interpolates an attribute of a point layer onto a regular grid by nearest
 neighbour, inverse distance weighting or automatic (ordinary or universal)
 kriging.
 }
+\examples{
+if (requireNamespace("gstat", quietly = TRUE)) {
+  gauges <- system.file("extdata", "gauges.gpkg", package = "rgeoproc")
+  dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+  out <- tempfile(fileext = ".tif")
+  interp_points_to_raster(gauges, "rain_mm", out, ref = dem, method = "idw")
+  terra::rast(out)
+}
+}
 \seealso{
 Other interpolation: 
 \code{\link{interp_raster_to_points}()}

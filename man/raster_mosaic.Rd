@@ -32,6 +32,14 @@ Builds a virtual mosaic of \code{inputs} and writes it as a single GeoTIFF.
 Where inputs overlap, the last one listed wins (GDAL \code{gdalbuildvrt}
 behaviour); use \code{\link[=raster_overlay]{raster_overlay()}} to control priority and fill gaps.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+d <- tempfile()
+tiles <- raster_tiles(dem, 2, 1, out_dir = d)
+out <- tempfile(fileext = ".tif")
+raster_mosaic(tiles, out)
+dim(terra::rast(out))
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

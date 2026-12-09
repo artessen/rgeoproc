@@ -42,6 +42,13 @@ The output path, invisibly.
 \description{
 Maps ranges or single values to new values with \code{\link[terra:classify]{terra::classify()}}.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".tif")
+rcl <- cbind(c(0, 105, 115), c(105, 115, 200), c(1, 2, 3))
+raster_reclassify(dem, out, rcl, datatype = "INT1U")
+terra::freq(terra::rast(out))
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

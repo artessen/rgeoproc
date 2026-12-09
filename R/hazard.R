@@ -86,6 +86,22 @@ hazard_depth_velocity <- function(depth,
 #' @references Rawls, W. J., Brakensiek, D. L. and Miller, N.: Green-Ampt
 #'   infiltration parameters from soils data, J. Hydraul. Eng., 109, 62-70,
 #'   1983.
+#' @examples
+#' if (requireNamespace("soiltexture", quietly = TRUE)) {
+#'   tmpl <- terra::rast(nrows = 2, ncols = 2, crs = "EPSG:3035",
+#'                       xmin = 0, xmax = 2, ymin = 0, ymax = 2)
+#'   write_layer <- function(v) {
+#'     f <- tempfile(fileext = ".tif")
+#'     terra::writeRaster(terra::rast(tmpl, vals = v), f)
+#'     f
+#'   }
+#'   clay <- write_layer(c(5, 20, 40, 10))
+#'   sand <- write_layer(c(90, 40, 20, 10))
+#'   silt <- write_layer(c(5, 40, 40, 80))
+#'   outs <- soil_green_ampt(clay, sand, silt, file.path(tempdir(), "example"),
+#'                           overwrite = TRUE)
+#'   terra::values(terra::rast(outs[1]))
+#' }
 #' @family hazard
 #' @export
 soil_green_ampt <- function(clay,

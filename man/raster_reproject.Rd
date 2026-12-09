@@ -42,6 +42,12 @@ The output path, invisibly.
 \description{
 Warps a raster to a new CRS with \code{gdalwarp}.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".tif")
+raster_reproject(dem, "EPSG:4326", out, method = "bilinear")
+terra::rast(out)
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

@@ -22,6 +22,18 @@ Converts a \code{climate4R} grid (as returned by \code{loadeR::loadGridData()}) 
 dimensions lon, lat and time to a CF NetCDF-4 file. Time stamps are set at
 the middle of each start/end interval, in days since 1970-01-01.
 }
+\examples{
+if (requireNamespace("ncdf4", quietly = TRUE)) {
+  grid <- list(Data = array(1:24, c(2, 3, 4)), xyCoords = list(x = 1:4, y = 1:3),
+               Dates = list(start = paste0("2000-01-0", 1:2, " 00:00:00 GMT"),
+                            end = paste0("2000-01-0", 2:3, " 00:00:00 GMT")),
+               Variable = structure(list(varName = "tas"), units = "K",
+                                    description = "air temperature"))
+  attr(grid$Data, "dimensions") <- c("time", "lat", "lon")
+  out <- griddata_to_nc(grid, tempfile(fileext = ".nc"))
+  terra::rast(out)
+}
+}
 \seealso{
 Other netcdf: 
 \code{\link{nc_aggregate_time}()},

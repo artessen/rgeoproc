@@ -42,6 +42,15 @@ distance weighting or automatic kriging, using the valid cell centres as
 data. Kriging scales poorly with the number of cells: crop the raster to the
 area of interest first.
 }
+\examples{
+if (requireNamespace("gstat", quietly = TRUE)) {
+  dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+  gauges <- system.file("extdata", "gauges.gpkg", package = "rgeoproc")
+  out <- tempfile(fileext = ".gpkg")
+  interp_raster_to_points(dem, gauges, out, field = "elevation", method = "nearest")
+  head(sf::st_read(out, quiet = TRUE))
+}
+}
 \seealso{
 Other interpolation: 
 \code{\link{interp_points_to_raster}()}

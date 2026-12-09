@@ -76,6 +76,14 @@ parameter, the least well estimated one: treat periods beyond about twice
 the record as indicative, and report the record length, the block, the
 method and the shape parameter alongside any return level.
 }
+\examples{
+if (requireNamespace("lmom", quietly = TRUE)) {
+  am <- system.file("extdata", "wind_annual_max.tif", package = "rgeoproc")
+  rl <- raster_return_levels(am, c(10, 100), out_dir = tempfile(), prefix = "wind")
+  terra::rast(rl[["RP100"]])
+  terra::rast(rl[["diagnostics"]])[["shape"]]
+}
+}
 \references{
 Hosking, J. R. M.: L-moments: analysis and estimation of
 distributions using linear combinations of order statistics, J. R. Stat.

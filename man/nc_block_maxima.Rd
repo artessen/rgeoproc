@@ -47,6 +47,13 @@ Incomplete blocks (e.g. a partial first or last year) are kept as they
 are: drop them before fitting extremes, since a maximum over a partial
 block is biased low.
 }
+\examples{
+if (requireNamespace("ncdf4", quietly = TRUE) && requireNamespace("CFtime", quietly = TRUE)) {
+  nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+  out <- nc_block_maxima(nc, tempfile(fileext = ".tif"))
+  names(terra::rast(out))
+}
+}
 \seealso{
 Other extremes: 
 \code{\link{raster_return_levels}()}

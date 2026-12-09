@@ -81,6 +81,13 @@
 #' @param block_size Tile size, in pixels, of each request.
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' \dontrun{
+#' # Needs network access to a WMS server
+#' raster_from_wms("https://ows.terrestris.de/osm/service", "OSM-WMS",
+#'                 c(12.3, 45.4, 12.4, 45.5), tempfile(fileext = ".tif"),
+#'                 res = 0.0005, format = "image/png", bands = 3, datatype = "Byte")
+#' }
 #' @family raster
 #' @export
 raster_from_wms <- function(url,

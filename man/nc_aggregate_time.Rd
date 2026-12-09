@@ -57,6 +57,14 @@ GeoTIFF and optionally a point layer of cell centres.
 Unlike the legacy \code{fNetCDFtoRasterAggregate()}, missing values are ignored
 (\code{na.rm = TRUE}) instead of being replaced by zero.
 }
+\examples{
+if (requireNamespace("ncdf4", quietly = TRUE) && requireNamespace("CFtime", quietly = TRUE)) {
+  nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+  out <- nc_aggregate_time(nc, fun = "max", start = "2001-01-01", out_dir = tempdir(),
+                           overwrite = TRUE)
+  terra::rast(out)
+}
+}
 \seealso{
 Other netcdf: 
 \code{\link{griddata_to_nc}()},

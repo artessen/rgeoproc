@@ -35,6 +35,12 @@ The output path, invisibly.
 Writes a Byte raster that is 1 where the first band of \code{input} has data and
 0 elsewhere, optionally also as polygons.
 }
+\examples{
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+out <- tempfile(fileext = ".tif")
+raster_mask_binary(dem, out)
+terra::freq(terra::rast(out))
+}
 \seealso{
 Other raster: 
 \code{\link{raster_align}()},

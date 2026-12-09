@@ -44,6 +44,13 @@ and, by default, masks the cells outside the polygons (cells touched by
 the boundary are kept). Writes a compressed NetCDF-4 file. The grid must be
 regular (e.g. after \verb{cdo setgridtype,regular}).
 }
+\examples{
+nc <- system.file("extdata", "pr_monthly.nc", package = "rgeoproc")
+aoi <- sf::st_sf(geometry = sf::st_as_sfc(sf::st_bbox(c(xmin = 11, xmax = 13, ymin = 45, ymax = 47),
+                                                crs = sf::st_crs(4326))))
+out <- nc_clip(nc, aoi, tempfile(fileext = ".nc"))
+terra::rast(out)
+}
 \seealso{
 Other netcdf: 
 \code{\link{griddata_to_nc}()},

@@ -53,6 +53,14 @@
 #' @param layer Layer name for `points`, if needed.
 #' @inheritParams raster_compress
 #' @return The output path, invisibly.
+#' @examples
+#' if (requireNamespace("gstat", quietly = TRUE)) {
+#'   gauges <- system.file("extdata", "gauges.gpkg", package = "rgeoproc")
+#'   dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#'   out <- tempfile(fileext = ".tif")
+#'   interp_points_to_raster(gauges, "rain_mm", out, ref = dem, method = "idw")
+#'   terra::rast(out)
+#' }
 #' @family interpolation
 #' @export
 interp_points_to_raster <- function(points,
@@ -100,6 +108,14 @@ interp_points_to_raster <- function(points,
 #' @param field Name of the new attribute (default `"value"`).
 #' @inheritParams interp_points_to_raster
 #' @return The output path, invisibly.
+#' @examples
+#' if (requireNamespace("gstat", quietly = TRUE)) {
+#'   dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+#'   gauges <- system.file("extdata", "gauges.gpkg", package = "rgeoproc")
+#'   out <- tempfile(fileext = ".gpkg")
+#'   interp_raster_to_points(dem, gauges, out, field = "elevation", method = "nearest")
+#'   head(sf::st_read(out, quiet = TRUE))
+#' }
 #' @family interpolation
 #' @export
 interp_raster_to_points <- function(input,

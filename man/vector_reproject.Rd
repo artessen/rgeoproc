@@ -25,6 +25,11 @@ Transforms a vector file to a new CRS with GDAL \code{ogr2ogr}, streaming
 features rather than loading them. The output format follows the output
 extension.
 }
+\examples{
+districts <- system.file("extdata", "districts.gpkg", package = "rgeoproc")
+out <- vector_reproject(districts, "EPSG:4326", tempfile(fileext = ".gpkg"))
+sf::st_crs(sf::st_read(out, quiet = TRUE))$epsg
+}
 \seealso{
 Other vector: 
 \code{\link{vector_fill_missing}()},

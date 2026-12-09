@@ -127,6 +127,15 @@ with grid size. The function is tested on synthetic terrain but not yet
 validated against a reference flood simulation.
 }
 
+\examples{
+\dontrun{
+# Needs GRASS GIS (>= 8) and the rgrass package
+dem <- system.file("extdata", "dem.tif", package = "rgeoproc")
+res <- hazard_pluvial_flood(dem, rain = 50, duration = 120, out_dir = tempfile(),
+                            output_step = 10)
+attr(res, "steady_state")
+}
+}
 \seealso{
 Other grass: 
 \code{\link{raster_depressions}()},

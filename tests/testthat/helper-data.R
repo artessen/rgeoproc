@@ -51,3 +51,6 @@ nc_poly <- function() {
 
 # Read a vector file without requiring tibble (as the package does).
 read_vec <- function(x, ...) sf::st_read(x, quiet = TRUE, ...)
+
+# CRAN allows at most two cores in tests.
+options(rgeoproc.threads = 2)

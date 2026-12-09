@@ -19,6 +19,11 @@ A character vector of \code{KEY=VALUE} creation options.
 DEFLATE-compressed, BigTIFF-safe, multi-threaded GeoTIFF creation options,
 used as the default \code{gdal_options} of every function that writes a raster.
 }
+\details{
+GDAL compression and warping use all CPU cores by default. Set
+\code{options(rgeoproc.threads = 2)} (or any number, or \code{"ALL_CPUS"}) to limit
+them, e.g. on shared machines.
+}
 \examples{
 gdal_co()
 gdal_co(predictor = 3)
