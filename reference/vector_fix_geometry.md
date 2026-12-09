@@ -60,7 +60,7 @@ bow <- sf::st_sf(id = 1, geometry = sf::st_sfc(sf::st_polygon(list(rbind(
 f <- tempfile(fileext = ".gpkg")
 sf::st_write(bow, f, quiet = TRUE)
 out <- vector_fix_geometry(f, tempfile(fileext = ".gpkg"))
-#> /tmp/RtmpwBEXye/file2128431b161a.gpkg: 1 invalid geometry:
+#> /tmp/RtmpgCojsv/file213b7e4cf936.gpkg: 1 invalid geometry:
 #>   1 x Self-intersection
 sf::st_is_valid(sf::st_read(out, quiet = TRUE))
 #> [1] TRUE
