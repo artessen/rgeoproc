@@ -37,8 +37,16 @@ nc_time <- function(nc,
 .nc_rast <- function(input,
                      var = NULL) {
   .check_file(input)
-  if (is.null(var)) var <- terra::varnames(terra::sds(input))[1]
-  r <- terra::rast(input, subds = var)
+  if (is.null(var)) {
+    s <- terra::sds(input)
+    var <- if (length(s) > 0) names(s)[1] else ""
+    if (!nzchar(var)) var <- terra::varnames(terra::rast(input))[1]
+  }
+  r <- if (tolower(tools::file_ext(input)) %in% c("nc", "nc4", "cdf", "netcdf")) {
+    terra::rast(input, subds = var)
+  } else {
+    terra::rast(input)
+  }
   if (!nzchar(terra::crs(r))) {
     message("No CRS found in '", basename(input), "'; assuming EPSG:4326.")
     terra::crs(r) <- "EPSG:4326"
@@ -95,11 +103,16 @@ nc_clip <- function(input,
 #' For every polygon and time step, summarises the covered cells with
 #' [exactextractr::exact_extract()] (partial cells weighted by their covered
 #' fraction). Writes a CSV (attributes plus one column per time step) and a
-#' GeoPackage with the same table.
+#' GeoPackage with the same table. `input` may be several files on the same
+#' grid (e.g. one file per month or year), stacked in the order given; it may
+#' also be any raster format, not only NetCDF.
 #'
 #' @param polygons Polygon layer (path or `sf`).
-#' @param input Path to the NetCDF file.
-#' @param output Output CSV path. Defaults to `<input>_<fun>.csv`.
+#' @param input Path(s) to the NetCDF file(s), stacked in the order given.
+#' @param output Output CSV path. Defaults to `<first input>_<fun>.csv`.
+#' @param dates Optional labels, one per layer of the stacked input, used as
+#'   column names (e.g. dates parsed from file names). By default the decoded
+#'   time stamps, or the layer names when the files carry no time.
 #' @param var Variable name. Defaults to the first variable.
 #' @param fun Summary operation of `exact_extract()`, see [vector_zonal_stats()].
 #' @param layer Layer name for `polygons`, if needed.
@@ -114,20 +127,27 @@ nc_zonal_stats <- function(polygons,
                            output = NULL,
                            var = NULL,
                            fun = "mean",
+                           dates = NULL,
                            layer = NULL,
                            ncores = 1,
                            overwrite = FALSE,
                            verbose = FALSE) {
-  r <- .nc_rast(input, var)
-  if (is.null(output)) output <- .default_output(input, paste0("_", fun), "csv")
+  r <- do.call(c, lapply(input, .nc_rast, var = var))
+  if (!is.null(dates) && length(dates) != terra::nlyr(r)) {
+    stop("'dates' has ", length(dates), " labels for ", terra::nlyr(r), " layers.", call. = FALSE)
+  }
+  if (is.null(output)) output <- .default_output(input[1], paste0("_", fun), "csv")
   gpkg <- .default_output(output, "", "gpkg")
   .check_output(output, overwrite)
   .check_output(gpkg, overwrite)
   v <- .match_crs(.read_vector(polygons, layer), r, verbose)
   # Processing...
-  res <- as.data.frame(.zonal(r, v, fun, ncores = ncores, verbose = verbose))
   tt <- terra::time(r)
-  names(res) <- if (!anyNA(tt) && length(tt) == ncol(res)) as.character(tt) else names(r)
+  layer_names <- make.unique(names(r))
+  names(r) <- paste0("layer_", seq_len(terra::nlyr(r)))
+  res <- as.data.frame(.zonal(r, v, fun, ncores = ncores, verbose = verbose))
+  names(res) <- if (!is.null(dates)) as.character(dates) else
+    if (!anyNA(tt) && length(tt) == ncol(res)) as.character(tt) else layer_names
   out <- cbind(v, res)
   # Writing...
   .write_vector(out, gpkg, overwrite)

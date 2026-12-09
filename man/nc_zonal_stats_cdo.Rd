@@ -18,9 +18,9 @@ nc_zonal_stats_cdo(
 \arguments{
 \item{polygons}{Polygon layer (path or \code{sf}).}
 
-\item{input}{Path to the NetCDF file.}
+\item{input}{Path(s) to the NetCDF file(s), stacked in the order given.}
 
-\item{output}{Output CSV path. Defaults to \verb{<input>_<fun>.csv}.}
+\item{output}{Output CSV path. Defaults to \verb{<first input>_<fun>.csv}.}
 
 \item{var}{Variable name. Defaults to the first variable.}
 

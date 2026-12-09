@@ -60,6 +60,7 @@ their covered fraction, and writes the polygons with the result attached.
 Other vector: 
 \code{\link{vector_fill_missing}()},
 \code{\link{vector_fix_geometry}()},
+\code{\link{vector_line_density}()},
 \code{\link{vector_reproject}()},
 \code{\link{vector_ring}()}
 }

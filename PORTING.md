@@ -1,6 +1,52 @@
 # Porting notes: R_raster to rgeoproc 0.1.0
 
-This file records how the R_raster scripts were ported: dependency changes, intentional behaviour changes, bugs found and fixed, and open questions. The name mapping is in `?rgeoproc-deprecated`.
+This file records how the R_raster scripts were ported: the name mapping, dependency changes, intentional behaviour changes, bugs found and fixed, and the references checked.
+
+## Name mapping
+
+The legacy names were kept as deprecated wrappers in 0.1.0 and removed in 0.2.0. Arguments were renamed to snake_case (see each function's help).
+
+| Legacy R_raster function | rgeoproc function |
+|---|---|
+| `fRasterAssignProjection` | raster_assign_crs() |
+| `fRasterCalculator` | raster_calc() |
+| `fRasterClip` | raster_clip() |
+| `fRasterCompatible` | raster_align() |
+| `fRasterCompress` | raster_compress() |
+| `fRasterDEMtoWatershed` | raster_watershed() |
+| `fRasterExtractCentroids` | raster_centroids() |
+| `fRasterExtractGrid` | raster_grid() |
+| `fRasterFillNulls` | raster_fill_gaps() |
+| `fRasterFromContourLines` | raster_from_contours() |
+| `fRasterFromIrregularPoints` | interp_points_to_raster() |
+| `fRasterMask` | raster_mask_binary() |
+| `fRasterMosaic` | raster_mosaic() |
+| `fRasterNullFromValue` | raster_value_to_nodata() |
+| `fRasterNullToValue` | raster_nodata_to_value() |
+| `fRasterOverlay` | raster_overlay() |
+| `fRasterReclassify` | raster_reclassify() |
+| `fRasterReproject` | raster_reproject() |
+| `fRasterScaleResample` | raster_rescale() |
+| `fRasterTiles` | raster_tiles() |
+| `fRasterToIrregularPoints` | interp_raster_to_points() |
+| `fRasterToXYZ` | raster_to_xyz() |
+| `fRasterize`, `fFasterize` | raster_rasterize() |
+| `fPolygonize` | raster_polygonize() |
+| `fVectorZonalStats` | vector_zonal_stats() |
+| `fVectorFixGeometry` | vector_fix_geometry() |
+| `fVectorFillInMissingData` | vector_fill_missing() |
+| `fVectorCreateRingAroundPolygon` | vector_ring() |
+| `fVectorReproject` | vector_reproject() |
+| `fNetCDFClip` | nc_clip() |
+| `nctime_get` | nc_time() |
+| `fNetCDF_ZonalStats` | nc_zonal_stats() |
+| `fNetCDF_ZonalStatsCDO` | nc_zonal_stats_cdo() |
+| `fNetCDFtoRasterAggregate` | nc_aggregate_time() |
+| `fNetCDFfromStationToLonlat` | nc_stations_to_grid() |
+| `fGridDataToNetCDF` | griddata_to_nc() |
+| `fCombineDepthVelocity` | hazard_depth_velocity() |
+| `fGreenAmptParametersFromSoilTexture` | soil_green_ampt() |
+
 
 ## Dependencies replaced
 
@@ -10,7 +56,7 @@ The scripts depended on packages that have been archived on CRAN and no longer i
 
 - snake_case names grouped by family (`raster_`, `vector_`, `nc_`, `interp_`), and snake_case arguments: `input`, `output`, `ref`, `polygons`, `layer`, `overwrite`, `verbose`, `gdal_options`, `ncores`.
 - No `library()`, `source()` or `setwd()` calls inside functions, and no temporary files in the working directory: temporary files go to `tempdir()` and are removed on exit.
-- Outputs are never overwritten unless `overwrite = TRUE` (the legacy wrappers pass `overwrite = TRUE` to keep the old behaviour).
+- Outputs are never overwritten unless `overwrite = TRUE`.
 - Output paths are built with `tools::file_path_sans_ext()` rather than `sub(".tif", ...)`, whose unescaped dot matched any character.
 - Every function returns its output path (or result table) invisibly.
 

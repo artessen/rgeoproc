@@ -10,6 +10,7 @@ nc_zonal_stats(
   output = NULL,
   var = NULL,
   fun = "mean",
+  dates = NULL,
   layer = NULL,
   ncores = 1,
   overwrite = FALSE,
@@ -19,13 +20,17 @@ nc_zonal_stats(
 \arguments{
 \item{polygons}{Polygon layer (path or \code{sf}).}
 
-\item{input}{Path to the NetCDF file.}
+\item{input}{Path(s) to the NetCDF file(s), stacked in the order given.}
 
-\item{output}{Output CSV path. Defaults to \verb{<input>_<fun>.csv}.}
+\item{output}{Output CSV path. Defaults to \verb{<first input>_<fun>.csv}.}
 
 \item{var}{Variable name. Defaults to the first variable.}
 
 \item{fun}{Summary operation of \code{exact_extract()}, see \code{\link[=vector_zonal_stats]{vector_zonal_stats()}}.}
+
+\item{dates}{Optional labels, one per layer of the stacked input, used as
+column names (e.g. dates parsed from file names). By default the decoded
+time stamps, or the layer names when the files carry no time.}
 
 \item{layer}{Layer name for \code{polygons}, if needed.}
 
@@ -43,7 +48,9 @@ invisibly.
 For every polygon and time step, summarises the covered cells with
 \code{\link[exactextractr:exact_extract]{exactextractr::exact_extract()}} (partial cells weighted by their covered
 fraction). Writes a CSV (attributes plus one column per time step) and a
-GeoPackage with the same table.
+GeoPackage with the same table. \code{input} may be several files on the same
+grid (e.g. one file per month or year), stacked in the order given; it may
+also be any raster format, not only NetCDF.
 }
 \seealso{
 Other netcdf: 

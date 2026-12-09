@@ -54,6 +54,7 @@ Laboratory Technical Report 2014/07, UNSW Australia, 2014.
 }
 \seealso{
 Other hazard: 
+\code{\link{hazard_pluvial_flood}()},
 \code{\link{soil_green_ampt}()}
 }
 \concept{hazard}

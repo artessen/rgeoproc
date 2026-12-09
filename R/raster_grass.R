@@ -124,3 +124,229 @@ raster_from_contours <- function(contours,
   })
   invisible(output)
 }
+
+#' Depth of closed depressions in a DEM (GRASS GIS)
+#'
+#' Fills the depressions of a DEM with GRASS `r.fill.dir` and returns the
+#' fill depth (filled minus original elevation): a quick "bathtub"
+#' screening of where runoff ponds and how deep it can get before spilling.
+#' It ignores rainfall amount, infiltration and flow dynamics; use
+#' [hazard_pluvial_flood()] for those.
+#'
+#' @param dem Path to the DEM (projected CRS, metres).
+#' @param output Output GeoTIFF path.
+#' @param min_depth Depths below this value (m) are set to 0, to drop noise.
+#' @param volume Logical. Also return a data frame with the total storage
+#'   volume (m\eqn{^3}) and ponded area (m\eqn{^2})?
+#' @inheritParams raster_compress
+#' @return The output path (invisibly), or with `volume = TRUE` a list with
+#'   `output`, `volume_m3` and `area_m2`.
+#' @family grass
+#' @export
+raster_depressions <- function(dem,
+                               output,
+                               min_depth = 0,
+                               volume = FALSE,
+                               gdal_options = gdal_co(predictor = 3),
+                               overwrite = FALSE,
+                               verbose = FALSE) {
+  .check_file(dem)
+  .check_output(output, overwrite)
+  if (terra::is.lonlat(terra::rast(dem))) stop("'dem' must be in a projected CRS (metres).", call. = FALSE)
+  ow <- c("quiet", "overwrite")
+  .with_grass(dem, verbose = verbose, {
+    .g("r.in.gdal", c("o", "quiet"), input = dem, output = "dem", verbose = verbose)
+    .g("g.region", "quiet", raster = "dem", verbose = verbose)
+    .g("r.fill.dir", ow, input = "dem", output = "dem_filled", direction = "dem_dir", verbose = verbose)
+    .g("r.mapcalc", ow, expression = sprintf("sink = if(dem_filled - dem > %s, dem_filled - dem, 0)",
+                                             .num(min_depth)), verbose = verbose)
+    .g("r.out.gdal", ow, input = "sink", output = output, format = "GTiff", type = "Float32",
+       createopt = paste(gdal_options, collapse = ","), verbose = verbose)
+  })
+  if (!volume) return(invisible(output))
+  d <- terra::rast(output)
+  a <- prod(terra::res(d))
+  list(output = output,
+       volume_m3 = terra::global(d, "sum", na.rm = TRUE)$sum * a,
+       area_m2 = terra::global(d > 0, "sum", na.rm = TRUE)$sum * a)
+}
+
+#' Simulate pluvial (surface water) flooding with GRASS r.sim.water
+#'
+#' Routes rainfall excess over a DEM with the SIMWE path-sampling model
+#' (GRASS `r.sim.water`) and writes the maximum water depth, maximum
+#' discharge and maximum flow velocity over the simulation, and optionally
+#' the full time series.
+#'
+#' Rainfall excess is computed as \eqn{\max(rain - infiltration, 0)} in every
+#' cell, and the same infiltration rate is applied by the model to runoff
+#' flowing over each cell. Infiltration is constant in time, so the decline
+#' of infiltration capacity during an event (e.g. Green-Ampt behaviour) is
+#' not represented; [soil_green_ampt()] conductivity (cm/h, multiply by 10
+#' for mm/h) is a defensible constant rate.
+#'
+#' Velocity is not a SIMWE output. It is derived per time step as
+#' \eqn{v = Q / (h \, \Delta x)} from discharge \eqn{Q}, depth \eqn{h} and
+#' cell width \eqn{\Delta x}, in cells deeper than `min_depth_velocity`, so
+#' it is an approximation. Depth and velocity can be combined with
+#' [hazard_depth_velocity()].
+#'
+#' SIMWE is a Monte Carlo method: results depend on the number of walkers and
+#' the random seed (set by `seed` for reproducibility). Runtime grows quickly
+#' with grid size and simulated duration.
+#'
+#' @section Experimental, known issue:
+#' This function is experimental and warns once per session. It is tested
+#' for output structure, reproducibility and infiltration on synthetic
+#' terrain, but it fails a mass-balance check and is not validated against a
+#' reference flood simulation, so do not use its depths quantitatively yet.
+#' With GRASS 8.4.2, on a gentle synthetic plane under 60 mm/h of rain, the
+#' mean water depth reported at the 4-minute output (14 mm) exceeded the
+#' rain fallen by then (4 mm), and the excess shrank over time. Output times
+#' are also rounded to multiples of the internal SIMWE time step, and some
+#' runs stopped writing output after 15 simulated minutes regardless of
+#' `niterations`; the function warns when the last output falls short of
+#' `duration`. Whether this comes from the GRASS version or from how SIMWE
+#' reports time and depth is unresolved.
+#'
+#' @param dem Path to the DEM (projected CRS, metres).
+#' @param rain Rainfall intensity in mm/h: a number or a raster path.
+#' @param duration Simulated time in minutes.
+#' @param out_dir Output directory.
+#' @param prefix Output file name prefix. Defaults to the DEM file name.
+#' @param infiltration Infiltration rate in mm/h: `NULL` (none), a number or
+#'   a raster path.
+#' @param manning Manning's roughness: a number or a raster path.
+#' @param output_step Interval, in minutes, of the time series used for the
+#'   maxima (and written when `save_series = TRUE`).
+#' @param nwalkers Number of walkers. Defaults to twice the number of cells
+#'   (the GRASS default); fewer walkers run faster with more noise.
+#' @param diffusion_coeff,hmax SIMWE diffusion constant and threshold water
+#'   depth (m) for diffusion. The defaults (1.5 and a quarter of the cell
+#'   size) come from the R_raster flood modelling script.
+#' @param min_depth_velocity Depth (m) below which velocity is set to 0.
+#' @param save_series Logical. Also write every time step?
+#' @param seed Random seed.
+#' @param ncores Number of threads for `r.sim.water`.
+#' @inheritParams raster_compress
+#' @return Invisibly, a named character vector of the written paths
+#'   (`depth_max`, `discharge_max`, `velocity_max`, then the series if
+#'   saved). Depth in m, discharge in m\eqn{^3}/s, velocity in m/s.
+#' @family grass
+#' @family hazard
+#' @export
+hazard_pluvial_flood <- function(dem,
+                                 rain,
+                                 duration,
+                                 out_dir,
+                                 prefix = NULL,
+                                 infiltration = NULL,
+                                 manning = 0.1,
+                                 output_step = 10,
+                                 nwalkers = NULL,
+                                 diffusion_coeff = 1.5,
+                                 hmax = NULL,
+                                 min_depth_velocity = 0.01,
+                                 save_series = FALSE,
+                                 seed = 1,
+                                 ncores = 1,
+                                 gdal_options = gdal_co(predictor = 3),
+                                 overwrite = FALSE,
+                                 verbose = FALSE) {
+  .check_file(dem)
+  if (is.null(.rgeoproc_env$pluvial_warned)) {
+    .rgeoproc_env$pluvial_warned <- TRUE
+    warning("hazard_pluvial_flood() is experimental and fails a mass-balance check: ",
+            "see ?hazard_pluvial_flood before using its depths.", call. = FALSE)
+  }
+  r <- terra::rast(dem)
+  if (terra::is.lonlat(r)) stop("'dem' must be in a projected CRS (metres).", call. = FALSE)
+  stopifnot(duration > 0, output_step > 0, output_step <= duration)
+  if (is.null(prefix)) prefix <- basename(tools::file_path_sans_ext(dem))
+  if (is.null(hmax)) hmax <- mean(terra::res(r)) / 4
+  dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+  out <- file.path(out_dir, paste0(prefix, c("_depth_max.tif", "_discharge_max.tif", "_velocity_max.tif")))
+  names(out) <- c("depth_max", "discharge_max", "velocity_max")
+  invisible(lapply(out, .check_output, overwrite = overwrite))
+  dx <- mean(terra::res(r))
+  ow <- c("quiet", "overwrite")
+  # Inputs given as rasters are imported; numbers are used as constants.
+  as_map <- function(x, name) {
+    if (is.null(x)) return(NULL)
+    if (is.numeric(x)) return(.num(x))
+    .g("r.in.gdal", c("o", "quiet"), input = .check_file(x), output = paste0(name, "_in"), verbose = verbose)
+    .g("r.resamp.interp", ow, input = paste0(name, "_in"), output = name, method = "nearest", verbose = verbose)
+    name
+  }
+  series <- character(0)
+  zero_runoff <- FALSE
+  .with_grass(dem, verbose = verbose, {
+    .g("r.in.gdal", c("o", "quiet"), input = dem, output = "dem", verbose = verbose)
+    .g("g.region", "quiet", raster = "dem", verbose = verbose)
+    .g("r.slope.aspect", ow, elevation = "dem", dx = "dem_dx", dy = "dem_dy", verbose = verbose)
+    rain_m <- as_map(rain, "rain")
+    infil_m <- as_map(infiltration, "infil")
+    man_m <- as_map(manning, "man")
+    # Rainfall excess = max(rain - infiltration, 0)
+    .g("r.mapcalc", ow, expression = sprintf("excess = max(%s - %s, 0)", rain_m,
+                                             if (is.null(infil_m)) "0" else infil_m), verbose = verbose)
+    uni <- rgrass::execGRASS("r.univar", flags = c("g", "quiet"), map = "excess", intern = TRUE)
+    if (as.numeric(sub("^max=", "", grep("^max=", uni, value = TRUE))) <= 0) {
+      warning("Infiltration is at least the rainfall everywhere: no runoff, outputs are zero.",
+              call. = FALSE)
+      for (v in names(out)) {
+        .g("r.mapcalc", ow, expression = paste(v, "= float(0)"), verbose = verbose)
+        .g("r.out.gdal", ow, input = v, output = out[[v]], format = "GTiff", type = "Float32",
+           createopt = paste(gdal_options, collapse = ","), verbose = verbose)
+      }
+      zero_runoff <- TRUE
+    }
+    if (!zero_runoff) {
+      args <- list(elevation = "dem", dx = "dem_dx", dy = "dem_dy", rain = "excess",
+                   depth = "depth", discharge = "disch", niterations = as.integer(duration),
+                   output_step = as.integer(output_step), diffusion_coeff = diffusion_coeff,
+                   hmax = hmax, random_seed = as.integer(seed), nprocs = as.integer(ncores))
+      if (!is.null(infil_m)) {
+        if (is.numeric(infiltration)) args$infil_value <- infiltration else args$infil <- infil_m
+      }
+      if (is.numeric(manning)) args$man_value <- manning else args$man <- man_m
+      if (!is.null(nwalkers)) args$nwalkers <- as.integer(nwalkers)
+      do.call(.g, c(list("r.sim.water", c("t", ow)), args, verbose = verbose))
+      # Time series names: depth.<minute>, disch.<minute>
+      maps <- rgrass::execGRASS("g.list", type = "raster", pattern = "depth.*", intern = TRUE)
+      steps <- sort(as.integer(sub("^depth\\.", "", maps)))
+      steps <- steps[!is.na(steps)]
+      if (length(steps) == 0) stop("r.sim.water produced no output maps.", call. = FALSE)
+      if (max(steps) + output_step <= duration) {
+        warning("r.sim.water wrote output only up to minute ", max(steps), " of ", duration,
+                "; the maxima cover that period only. Check the GRASS version and log.", call. = FALSE)
+      }
+      tag <- function(base, s) sprintf("%s.%0*d", base, nchar(maps[1]) - nchar("depth."), s)
+      for (s in steps) {
+        .g("r.mapcalc", ow, expression = sprintf("vel.%d = if(%s > %s, %s / (%s * %s), 0)", s,
+                                                 tag("depth", s), .num(min_depth_velocity),
+                                                 tag("disch", s), tag("depth", s), .num(dx)),
+           verbose = verbose)
+      }
+      for (v in list(c("depth", "depth_max"), c("disch", "discharge_max"), c("vel", "velocity_max"))) {
+        inp <- if (v[1] == "vel") paste0("vel.", steps) else tag(v[1], steps)
+        .g("r.series", ow, input = paste(inp, collapse = ","), output = v[2], method = "maximum",
+           verbose = verbose)
+        .g("r.out.gdal", ow, input = v[2], output = out[[v[2]]], format = "GTiff", type = "Float32",
+           createopt = paste(gdal_options, collapse = ","), verbose = verbose)
+      }
+      if (save_series) {
+        for (s in steps) {
+          for (v in list(c(tag("depth", s), "depth"), c(tag("disch", s), "discharge"), c(paste0("vel.", s), "velocity"))) {
+            f <- file.path(out_dir, sprintf("%s_%s_%04dmin.tif", prefix, v[2], s))
+            .check_output(f, overwrite)
+            .g("r.out.gdal", ow, input = v[1], output = f, format = "GTiff", type = "Float32",
+               createopt = paste(gdal_options, collapse = ","), verbose = verbose)
+            series <- c(series, f)
+          }
+        }
+      }
+    }
+  })
+  invisible(c(out, series))
+}

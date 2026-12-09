@@ -1,0 +1,28 @@
+url: https://artessen.github.io/rgeoproc/
+template:
+  bootstrap: 5
+
+reference:
+  - title: Raster operations
+    contents:
+      - has_concept("raster")
+      - gdal_co
+  - title: Vector operations
+    contents:
+      - has_concept("vector")
+  - title: NetCDF
+    contents:
+      - has_concept("netcdf")
+  - title: Interpolation
+    contents:
+      - has_concept("interpolation")
+  - title: Extremes and risk
+    contents:
+      - has_concept("extremes")
+      - has_concept("risk")
+  - title: Hazard helpers
+    contents:
+      - has_concept("hazard")
+  - title: GRASS GIS wrappers
+    contents:
+      - has_concept("grass")

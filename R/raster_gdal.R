@@ -176,6 +176,8 @@ raster_align <- function(input,
 #' @param output Output path. Defaults to `<input>_x<scale>.tif`.
 #' @param method Resampling method (default `"bilinear"`). Use `"average"`,
 #'   `"mode"` or `"sum"` when aggregating to coarser cells.
+#' @param normalised_sum Logical. Rescale the output so that the sum of its
+#'   cells equals the sum of the input cells (for count-like quantities).
 #' @return The output path, invisibly.
 #' @family raster
 #' @export
@@ -183,6 +185,7 @@ raster_rescale <- function(input,
                            scale,
                            output = NULL,
                            method = "bilinear",
+                           normalised_sum = FALSE,
                            gdal_options = gdal_co(),
                            overwrite = FALSE,
                            verbose = FALSE) {
@@ -194,11 +197,14 @@ raster_rescale <- function(input,
   r <- terra::rast(input)
   e <- as.vector(terra::ext(r))
   nodata <- .nodata(input)
-  .gdal("warp", input, output,
+  tmp <- if (normalised_sum) tempfile(fileext = ".tif") else output
+  .gdal("warp", input, tmp,
         c("-tr", .num(terra::res(r) * rep_len(scale, 2)), "-te", .num(e[c("xmin", "ymin", "xmax", "ymax")]),
           "-r", method, if (!is.null(nodata)) c("-dstnodata", nodata),
           "-multi", "-wo", "NUM_THREADS=ALL_CPUS", "-overwrite", .co_args(gdal_options)),
         verbose)
+  if (normalised_sum) .normalise_sum(input, tmp, output, gdal_options, overwrite)
+  invisible(output)
 }
 
 #' Mosaic several rasters into one file

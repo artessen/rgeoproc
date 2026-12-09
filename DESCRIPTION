@@ -1,7 +1,7 @@
 Package: rgeoproc
 Type: Package
 Title: Geoprocessing Utilities for Large Raster, Vector and 'NetCDF' Files
-Version: 0.1.0
+Version: 0.2.0
 Authors@R:
     person("Arthur", "Hrast Essenfelder",
            email = "38455491+artessen@users.noreply.github.com",
@@ -11,11 +11,14 @@ Description: File-to-file geoprocessing helpers for large geospatial datasets.
     reclassify, rasterise, gap filling, tiling) are delegated to 'GDAL' through
     'sf' and to 'terra', which process data block-wise without loading whole
     files into memory. Vector helpers cover zonal statistics, geometry repair,
-    neighbourhood gap filling and buffer rings. 'NetCDF' helpers cover clipping,
-    zonal statistics, temporal aggregation and CF time decoding. Optional
-    wrappers call 'GRASS GIS' (watersheds, contour interpolation) and 'CDO'.
+    neighbourhood gap filling, buffer rings and line density. 'NetCDF' helpers
+    cover clipping, zonal statistics, temporal aggregation, block maxima and CF
+    time decoding. Hazard and risk helpers fit per-cell generalised extreme
+    value distributions, apply damage functions and integrate expected annual
+    damage. Optional wrappers call 'GRASS GIS' (watersheds, depressions,
+    surface-water flooding, contour interpolation) and 'CDO'.
 License: MIT + file LICENSE
-URL: https://github.com/artessen/rgeoproc
+URL: https://github.com/artessen/rgeoproc, https://artessen.github.io/rgeoproc/
 BugReports: https://github.com/artessen/rgeoproc/issues
 Encoding: UTF-8
 Depends: R (>= 4.1)
@@ -29,15 +32,20 @@ Imports:
 Suggests:
     ape,
     automap,
-    exactextractr,
-    gstat,
     CFtime (>= 1.4),
+    exactextractr,
+    extRemes,
+    gstat,
+    knitr,
+    lmom,
     ncdf4,
     rgrass (>= 0.4-1),
+    rmarkdown,
     soiltexture,
     testthat (>= 3.0.0),
     withr
 SystemRequirements: GDAL (>= 3.0), PROJ, GEOS; optional: GRASS GIS (>= 8.0), CDO
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3

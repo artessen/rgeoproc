@@ -19,6 +19,9 @@ gdal_co <- function(predictor = 1,
     paste0("PREDICTOR=", predictor), paste0("ZLEVEL=", zlevel), "TILED=YES")
 }
 
+# Package-level state (one-time warnings).
+.rgeoproc_env <- new.env(parent = emptyenv())
+
 # Reading...
 .msg <- function(verbose, ...) if (isTRUE(verbose)) message(...)
 

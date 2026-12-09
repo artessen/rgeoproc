@@ -32,6 +32,7 @@ Optional system tools: GRASS GIS (>= 8) for \code{\link[=raster_watershed]{raste
 Useful links:
 \itemize{
   \item \url{https://github.com/artessen/rgeoproc}
+  \item \url{https://artessen.github.io/rgeoproc/}
   \item Report bugs at \url{https://github.com/artessen/rgeoproc/issues}
 }
 
