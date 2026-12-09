@@ -1,7 +1,9 @@
 # Validation plan for hazard_pluvial_flood()
 
 Plan drafted on 2026-12-09. **Tier 1 was run on 2026-12-09: see
-`validation/TIER1_REPORT.md`.** Tiers 2 to 4 have not been run yet.
+`validation/TIER1_REPORT.md`.** Tier 2 was screened on 2026-12-09 and
+dropped as a comparison (no benchmark test has a steady state, see
+below). Tiers 3 and 4 have not been run yet.
 
 ## What is being validated
 
@@ -41,14 +43,46 @@ a bias.
 ## Tier 2: published 2D benchmark data
 
 The Environment Agency benchmark of 2D hydraulic models (Néelz and
-Pender, 2013, report SC120002; published on gov.uk with a 51 MB
-model-data archive) provides standard terrain and boundary conditions
-used by many modelling packages. Before any use, read the technical
-report to identify which tests involve rainfall or depression filling,
-and whether their published results include an equilibrium state that a
-steady-state tool can be compared with (TODO-verify test numbers and
-specifications). Tests whose results are only transient are out of
-scope.
+Pender, 2013, report SC120002; published on gov.uk with a model-data
+archive) provides standard terrain and boundary conditions used by many
+modelling packages.
+
+**Screening done on 2026-12-09.** The test specifications were read from
+the 2010 technical report (Néelz and Pender, 2010, SC080035/SR2), which
+defines the same tests that the 2013 report re-runs (the 2013 report,
+also read, gives the same boundary conditions for Tests 2 and 8A and
+adds Manning’s n of 0.02 for roads and pavements and 0.05 elsewhere in
+Test 8A). Result: **no test has a published equilibrium state that a
+steady-state rainfall tool can be compared with.**
+
+| Test | Forcing | Boundaries | Why it does not fit |
+|----|----|----|----|
+| 1 Disconnected water body | Water level on one edge | Closed elsewhere | No rainfall, volume-driven ponding |
+| 2 Filling of floodplain depressions | Inflow hydrograph, 20 m³/s peak, ~85 min | Closed | Final state is volume distribution among 16 closed depressions, the regime where SIMWE has no steady state (Tier 1) |
+| 3 Momentum over an obstruction | Inflow, 15 min run | Closed | Transient, momentum-dominated |
+| 4 Speed of propagation | Inflow hydrograph | Closed | Tests arrival time, transient by design |
+| 5 Valley flooding | Inflow hydrograph | Closed | Transient |
+| 6A/6B Dam break | Initial water column | Walls | Transient |
+| 7 River and floodplain linking | River inflow and rating curve | 1D-2D link | Needs a 1D channel model |
+| 8A Rainfall and point source, urban | 400 mm/h peak over a 3 min base, plus a point inflow | **Closed** | Only rainfall test, but a short burst into a closed domain: the 5 h final state is ponding in low areas, again a pit problem |
+| 8B Surcharging sewer | Manhole inflow | Closed | No rainfall |
+
+**Consequence.** Tier 2 as a quantitative comparison is dropped. What
+the benchmark still offers is terrain. **Decision (2026-12-09): the Test
+5 valley DEM is the Environment Agency terrain for Tier 3**, run with an
+open outlet and constant rainfall in both
+[`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md)
+and the reference models. The model data are in
+`Benchmarking_Model_Data.zip` (51 MB) on the gov.uk FCERM
+research-report page, downloaded on 2026-12-09 to
+`/mnt/ssd2tb/rgeoproc/validation/ea_benchmark/` (with the 7.6 MB
+`LIT_8570_a3d694.zip`, which holds only the 2013 report and summary).
+**That archive contains the 2010 datasets for Tests 1 to 7 only. Test 8A
+and 8B data (the Glasgow DEM) are not included**, so the urban terrain
+is not available from this source. Usable terrain in the archive: Test 5
+(valley, 10 m ASCII grid, 1378 × 1224 cells, British National Grid
+coordinates) and Test 2 (synthetic egg box, 2 m grid, 1201 × 1201 cells,
+closed depressions, so a pit case).
 
 ## Tier 3: model intercomparison at steady state (the core)
 
@@ -74,8 +108,8 @@ fields.
 2.  The Rimini LiDAR DTM kept in the legacy archive
     (`r_raster/fRasterHazardPluvialFlood/`), the urban case the original
     prototype targeted.
-3.  One terrain from the Environment Agency benchmark data, if Tier 2
-    finds a suitable test.
+3.  The Environment Agency Test 5 valley DEM (10 m), chosen in the Tier
+    2 screening.
 
 **Design.**
 
@@ -171,6 +205,8 @@ way, record the result in ROADMAP.md and NEWS.md.
 - Mitas, L. and Mitasova, H.: Distributed soil erosion simulation for
   effective erosion prevention, Water Resour. Res., 34, 505-516,
   <doi:10.1029/97WR03347>, 1998.
+- Néelz, S. and Pender, G.: Benchmarking of 2D hydraulic modelling
+  packages, Environment Agency report SC080035/SR2, Bristol, 2010.
 - Néelz, S. and Pender, G.: Benchmarking the latest generation of 2D
   hydraulic modelling packages, Environment Agency report SC120002,
   Bristol, 2013 (published on gov.uk; not indexed by Scite, details to
