@@ -46,6 +46,10 @@ nc_zonal_stats("regions.gpkg", "pr_monthly.nc", output = "pr_regions.csv", fun =
 
 rgeoproc replaces the R_raster script collection. The legacy names (`fRasterClip()`, `fVectorZonalStats()`, `nctime_get()` and the rest) still work as deprecated wrappers that warn once per session and will be removed in 0.2.0; `?rgeoproc-deprecated` maps each one to its replacement. Behaviour changes and bugs fixed in the port are listed in [PORTING.md](PORTING.md), and functions not yet ported in [ROADMAP.md](ROADMAP.md).
 
+## Development and local copies
+
+GitHub (`main` on https://github.com/artessen/rgeoproc) is the single source of truth. Work happens in one development clone, where code is edited, tested (`devtools::test()`, `R CMD check`) and committed, then pushed. Any other local copy, such as a backup mirror on an archive disk, is a read-only clone that is only ever updated with `git pull --ff-only` right after a push, and is never edited or pushed from. A refused fast-forward means a mirror was edited by mistake and must be inspected before anything is discarded. Machine-specific paths and commands are kept in an untracked local note, not in this repository.
+
 ## Licence
 
 MIT, see [LICENSE.md](LICENSE.md).
