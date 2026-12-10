@@ -93,7 +93,11 @@ The defaults inherited from the R_raster script (1.5 and a quarter of the cell s
 ## Practicalities
 
 - **Location.** Scripts go in `validation/` in this repository, excluded from the package build. Large outputs go to `/mnt/ssd2tb/rgeoproc/validation/`, not to the repository.
-- **Environments.** Itzï goes in a new, dedicated Python environment, leaving the existing ones untouched. LISFLOOD-FP is built from its public source. Downloading the Environment Agency archive (51 MB) and installing these tools need your go-ahead at the time.
+- **Environments (set up 2026-12-10, temporary).** Everything for the reference models lives in `/mnt/ssd2tb/rgeoproc/validation/refmodels/` (1.7 GB) and nothing is installed system-wide or in the existing conda environments:
+  - `env/`: prefix conda environment (conda-forge) with Python 3.13 and GRASS 8.5.0, plus Itzï 26.6 from PyPI (GPL-2.0-or-later). The package cache is in `pkgs/` and `pipcache/`, not in `~/.miniconda3`. Commands run through `envrun.sh`, which sets `PATH`, `PROJ_DATA` and `GDAL_DATA` without activating the environment.
+  - `build/lisflood`: LISFLOOD-FP 8.3 (GPLv3; Zenodo doi:10.5281/zenodo.13121119, source in `src/`), CPU build against the system compiler, NetCDF, OpenMP and libnuma (no CUDA). The source bundles LISFLOOD-FP's own set-up of Environment Agency Test 5 (`tests/data/UoS/T06`), reusable for Tier 3.
+  - Smoke tests (`smoke/`): LISFLOOD-FP ran its T031 case with the CPU inertial (`acceleration`) solver. Itzï on a 1000 × 500 m plane (slope 0.01, n 0.03, 50 mm/h) reached steady state within 1 h 15 min, with outflow equal to rainfall to 0.005 % and mean depth 0.0235 m against 0.0233 m analytical. An Itzï open boundary (`bctype` 2) placed on an upslope edge injected water into the domain, so in Tier 3 open boundaries go on outlet cells only.
+  - Teardown after Tier 3: `rm -rf /mnt/ssd2tb/rgeoproc/validation/refmodels` removes all of it.
 - **Memory.** Heavy runs go inside a memory-capped cgroup (`systemd-run --user --scope -p MemoryMax=...`), after measuring one bounded run first.
 - **Effort.** Roughly:
   - Tier 1: 1 to 2 days.
