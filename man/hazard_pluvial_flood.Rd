@@ -48,7 +48,10 @@ write its final state when writing a time series, so the last output can
 precede the steady state by up to one interval: keep the default of 1.
 On a test plane, a 5-minute interval read 65 \% of the steady outflow.}
 
-\item{nwalkers}{Number of walkers. Defaults to 25 per cell. In the Tier 1
+\item{nwalkers}{Number of walkers. Defaults to 25 per valid (non-NoData)
+DEM cell, so a DEM with a large NoData area (e.g. a catchment clipped
+out of its bounding box) does not get walkers for cells that carry no
+water. In the Tier 1
 validation (VALIDATION.md), the GRASS default of 2 per cell overestimated
 steady depth by about 7 \% with 5 \% spread between seeds, while 25 per
 cell stayed within about 2 \% of the analytical depth. Run time grows

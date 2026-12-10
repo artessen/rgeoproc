@@ -265,7 +265,10 @@ raster_depressions <- function(dem,
 #'   write its final state when writing a time series, so the last output can
 #'   precede the steady state by up to one interval: keep the default of 1.
 #'   On a test plane, a 5-minute interval read 65 % of the steady outflow.
-#' @param nwalkers Number of walkers. Defaults to 25 per cell. In the Tier 1
+#' @param nwalkers Number of walkers. Defaults to 25 per valid (non-NoData)
+#'   DEM cell, so a DEM with a large NoData area (e.g. a catchment clipped
+#'   out of its bounding box) does not get walkers for cells that carry no
+#'   water. In the Tier 1
 #'   validation (VALIDATION.md), the GRASS default of 2 per cell overestimated
 #'   steady depth by about 7 % with 5 % spread between seeds, while 25 per
 #'   cell stayed within about 2 % of the analytical depth. Run time grows
@@ -368,8 +371,8 @@ hazard_pluvial_flood <- function(dem,
         if (is.numeric(infiltration)) args$infil_value <- infiltration else args$infil <- infil_m
       }
       if (is.numeric(manning)) args$man_value <- manning else args$man <- man_m
-      if (is.null(nwalkers)) nwalkers <- 25 * terra::ncell(r)
-    args$nwalkers <- as.integer(nwalkers)
+      if (is.null(nwalkers)) nwalkers <- .default_nwalkers(r)
+      args$nwalkers <- as.integer(nwalkers)
       do.call(.g, c(list("r.sim.water", c("t", ow)), args, verbose = verbose))
       # Time series names: depth.<minute>, disch.<minute>
       maps <- rgrass::execGRASS("g.list", type = "raster", pattern = "depth.*", intern = TRUE)
@@ -417,4 +420,12 @@ hazard_pluvial_flood <- function(dem,
   attr(res, "steady_state") <- steady
   attr(res, "last_minute") <- last_minute
   invisible(res)
+}
+
+# Default SIMWE walker number: 25 per valid DEM cell (Tier 1 validation).
+# Counting NoData cells too gave 5.5 times too many walkers on a clipped valley.
+.default_nwalkers <- function(r,
+                              per_cell = 25) {
+  n_valid <- terra::global(!is.na(r[[1]]), "sum", na.rm = TRUE)[[1]]
+  max(as.integer(per_cell * n_valid), 1L)
 }
