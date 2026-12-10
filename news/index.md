@@ -13,6 +13,10 @@ from the Tier 1 validation (see `validation/TIER1_REPORT.md`):
   state.
 - Default `nwalkers` is now 25 per cell; the GRASS default of 2 per cell
   biased steady depth by about 7 %.
+- Default `nwalkers` counts valid DEM cells only. It counted NoData
+  cells too, which on a clipped valley DEM (Environment Agency Test 5,
+  18 % valid) meant 5.5 times too many walkers and a run time of many
+  hours.
 - The steady-state flag no longer marks a run that used its full
   duration as steady.
 - Documented that closed depressions never reach steady state and that

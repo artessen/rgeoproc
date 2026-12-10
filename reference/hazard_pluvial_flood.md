@@ -73,11 +73,13 @@ hazard_pluvial_flood(
 
 - nwalkers:
 
-  Number of walkers. Defaults to 25 per cell. In the Tier 1 validation
-  (VALIDATION.md), the GRASS default of 2 per cell overestimated steady
-  depth by about 7 % with 5 % spread between seeds, while 25 per cell
-  stayed within about 2 % of the analytical depth. Run time grows
-  linearly with the number of walkers.
+  Number of walkers. Defaults to 25 per valid (non-NoData) DEM cell, so
+  a DEM with a large NoData area (e.g. a catchment clipped out of its
+  bounding box) does not get walkers for cells that carry no water. In
+  the Tier 1 validation (VALIDATION.md), the GRASS default of 2 per cell
+  overestimated steady depth by about 7 % with 5 % spread between seeds,
+  while 25 per cell stayed within about 2 % of the analytical depth. Run
+  time grows linearly with the number of walkers.
 
 - diffusion_coeff, hmax:
 
