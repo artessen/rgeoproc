@@ -87,7 +87,7 @@ if (requireNamespace("gstat", quietly = TRUE)) {
 #> resolution  : 100, 100  (x, y)
 #> extent      : 4000000, 4005000, 3000000, 3004000  (xmin, xmax, ymin, ymax)
 #> coord. ref. : ETRS89-extended / LAEA Europe (EPSG:3035)
-#> source      : file211c3c7d64c6.tif
+#> source      : file205b7cb64a43.tif
 #> name        : elevation
 #> min value   : 24.223269
 #> max value   : 58.226749
