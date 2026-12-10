@@ -58,7 +58,7 @@ if (requireNamespace("ncdf4", quietly = TRUE)) {
 #> resolution  : 1, 1  (x, y)
 #> extent      : 0.5, 4.5, 0.5, 3.5  (xmin, xmax, ymin, ymax)
 #> coord. ref. : lon/lat WGS 84 (CRS84) (OGC:CRS84)
-#> source      : file20aa623860ba.nc
+#> source      : file21415f6d1822.nc
 #> varname     : tas (air temperature)
 #> names       : tas_1, tas_2
 #> unit        : K
