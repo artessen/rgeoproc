@@ -53,13 +53,14 @@ run_flood <- function(dem,
                       nwalkers = NULL,
                       diffusion_coeff = 1.5,
                       hmax = NULL,
-                      seed = 1) {
+                      seed = 1,
+                      ncores = 1) {
   t0 <- Sys.time()
   out <- suppressWarnings(hazard_pluvial_flood(dem, rain = rain, duration = duration, out_dir = out_dir,
                                                prefix = "run", manning = manning,
                                                output_step = output_step, nwalkers = nwalkers,
                                                diffusion_coeff = diffusion_coeff, hmax = hmax,
-                                               seed = seed, overwrite = TRUE))
+                                               seed = seed, ncores = ncores, overwrite = TRUE))
   list(depth = terra::rast(out[["depth_max"]]), disch = terra::rast(out[["discharge_max"]]),
        steady = attr(out, "steady_state"), last_minute = attr(out, "last_minute"),
        seconds = as.numeric(difftime(Sys.time(), t0, units = "secs")))
