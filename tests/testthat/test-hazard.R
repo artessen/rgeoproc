@@ -18,3 +18,13 @@ test_that("hazard_depth_velocity works on rasters", {
   v <- terra::rast(nrows = 2, ncols = 2, vals = 0.5)
   expect_equal(as.vector(terra::values(hazard_depth_velocity(d, v))), c(1, 2, 3, 6))
 })
+
+test_that("default SIMWE walker number counts valid DEM cells only", {
+  r <- terra::rast(nrows = 10, ncols = 10, xmin = 0, xmax = 100, ymin = 0, ymax = 100, crs = "EPSG:3035")
+  v <- rep(1, 100)
+  v[1:60] <- NA
+  terra::values(r) <- v
+  expect_identical(rgeoproc:::.default_nwalkers(r), 25L * 40L)
+  terra::values(r) <- 1
+  expect_identical(rgeoproc:::.default_nwalkers(r), 2500L)
+})
