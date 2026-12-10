@@ -129,6 +129,160 @@
 </table>
 </div>
 <div class="section level2">
+<h2 id="function-reference">Function reference<a class="anchor" aria-label="anchor" href="#function-reference"></a>
+</h2>
+<p>A short description of every exported function, grouped as in the table above. The full arguments, defaults, references and examples are in the help pages (<code><a href="reference/raster_clip.html">?raster_clip</a></code>) and on the <a href="https://artessen.github.io/rgeoproc/reference/">reference site</a>.</p>
+<div class="section level3">
+<h3 id="raster-gdal">Raster, GDAL<a class="anchor" aria-label="anchor" href="#raster-gdal"></a>
+</h3>
+<ul>
+<li>
+<code><a href="reference/raster_compress.html">raster_compress()</a></code>: rewrites a raster as a compressed GeoTIFF (DEFLATE by default). Values, grid and CRS are unchanged.</li>
+<li>
+<code><a href="reference/raster_assign_crs.html">raster_assign_crs()</a></code>: overwrites the CRS metadata of a raster without transforming it, to fix a missing or wrong CRS. Edits the header in place when <code>gdal_edit</code> is available, otherwise rewrites the file.</li>
+<li>
+<code><a href="reference/raster_reproject.html">raster_reproject()</a></code>: warps a raster to a new CRS with <code>gdalwarp</code>.</li>
+<li>
+<code><a href="reference/raster_align.html">raster_align()</a></code>: reprojects and resamples a raster to exactly the CRS, extent and resolution of a reference raster, so the two can be combined cell by cell. A raster that already matches is copied unchanged.</li>
+<li>
+<code><a href="reference/raster_rescale.html">raster_rescale()</a></code>: multiplies the cell size by a scale factor while keeping extent and CRS (<code>scale = 2</code> halves the number of rows and columns).</li>
+<li>
+<code><a href="reference/raster_mosaic.html">raster_mosaic()</a></code>: mosaics several rasters into one GeoTIFF through a virtual mosaic. Where inputs overlap, the last one listed wins.</li>
+<li>
+<code><a href="reference/raster_to_xyz.html">raster_to_xyz()</a></code>: writes one line per cell with the cell-centre coordinates and the value, as XYZ or CSV.</li>
+<li>
+<code><a href="reference/raster_from_wms.html">raster_from_wms()</a></code>: downloads one layer of an OGC Web Map Service over a bounding box as a GeoTIFF, fetched in tiles so large areas work. The terms of use of each service apply.</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="raster-terra">Raster, terra<a class="anchor" aria-label="anchor" href="#raster-terra"></a>
+</h3>
+<ul>
+<li>
+<code><a href="reference/raster_clip.html">raster_clip()</a></code>: cuts a raster to the bounding box of a polygon layer and optionally masks the cells outside the polygons. The window is snapped to whole cells, so there is no resampling.</li>
+<li>
+<code><a href="reference/raster_calc.html">raster_calc()</a></code>: conditional calculator that applies <code>A &lt;operator&gt; value</code> (or a replacement) to the cells satisfying <code>A &lt;condition&gt; threshold</code>, optionally only inside polygons.</li>
+<li>
+<code><a href="reference/raster_overlay.html">raster_overlay()</a></code>: combines rasters in order of priority, each cell taking the value of the first raster that has data there (as GRASS <code>r.patch</code>).</li>
+<li>
+<code><a href="reference/raster_reclassify.html">raster_reclassify()</a></code>: maps value ranges or single values to new values with <code><a href="https://rspatial.github.io/terra/reference/classify.html" class="external-link">terra::classify()</a></code>.</li>
+<li>
+<code><a href="reference/raster_rasterize.html">raster_rasterize()</a></code>: burns a constant or an attribute of a vector layer onto the grid of a reference raster.</li>
+<li>
+<code><a href="reference/raster_fill_gaps.html">raster_fill_gaps()</a></code>: fills NoData gaps from valid cells within a growing circular window, without modifying valid cells. A terra re-implementation of the GRASS <code>r.fill.stats</code> approach.</li>
+<li>
+<code><a href="reference/raster_value_to_nodata.html">raster_value_to_nodata()</a></code>: sets cells equal to a given value to NoData and declares that value as the NoData flag.</li>
+<li>
+<code><a href="reference/raster_nodata_to_value.html">raster_nodata_to_value()</a></code>: replaces every NoData cell by a value.</li>
+<li>
+<code><a href="reference/raster_mask_binary.html">raster_mask_binary()</a></code>: writes a Byte mask that is 1 where the raster has data and 0 elsewhere, optionally also as polygons.</li>
+<li>
+<code><a href="reference/raster_polygonize.html">raster_polygonize()</a></code>: converts connected groups of cells with the same value into polygons, skipping NoData.</li>
+<li>
+<code><a href="reference/raster_tiles.html">raster_tiles()</a></code>: splits a raster into <code>nx</code> by <code>ny</code> tiles of nearly equal size.</li>
+<li>
+<code><a href="reference/raster_centroids.html">raster_centroids()</a></code>: extracts cell centres as points, optionally with the cell values and without NoData cells.</li>
+<li>
+<code><a href="reference/raster_grid.html">raster_grid()</a></code>: extracts the cell grid as polygons, optionally with values and with adjacent equal cells dissolved.</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="raster-grass-gis">Raster, GRASS GIS<a class="anchor" aria-label="anchor" href="#raster-grass-gis"></a>
+</h3>
+<p>These need <code>rgrass</code> and GRASS GIS &gt;= 8.</p>
+<ul>
+<li>
+<code><a href="reference/raster_watershed.html">raster_watershed()</a></code>: runs <code>r.watershed</code> on a DEM and writes catchments (polygons) and streams (lines). With <code>points</code>, also delineates the upstream catchment of each point.</li>
+<li>
+<code><a href="reference/raster_from_contours.html">raster_from_contours()</a></code>: interpolates a DEM from contour lines with <code>v.surf.rst</code> (regularised spline with tension).</li>
+<li>
+<code><a href="reference/raster_depressions.html">raster_depressions()</a></code>: fills the depressions of a DEM with <code>r.fill.dir</code> and returns the fill depth, a static “bathtub” screening of where runoff ponds and how deep it gets before spilling. Optionally returns the total storage volume.</li>
+<li>
+<code><a href="reference/hazard_pluvial_flood.html">hazard_pluvial_flood()</a></code>: routes a sustained rainfall excess rate over a DEM with the SIMWE model (<code>r.sim.water</code>) until steady state and writes the equilibrium depth, discharge and derived velocity. It answers “how deep and fast does surface water get if this rate lasts long enough”, not “what happens during this storm”. Closed depressions have no steady state: read the results outside them and use <code><a href="reference/raster_depressions.html">raster_depressions()</a></code> inside them. Validation against reference models is in progress (see <code>VALIDATION.md</code>).</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="interpolation">Interpolation<a class="anchor" aria-label="anchor" href="#interpolation"></a>
+</h3>
+<ul>
+<li>
+<code><a href="reference/interp_points_to_raster.html">interp_points_to_raster()</a></code>: interpolates a point attribute onto a regular grid by nearest neighbour, inverse distance weighting or automatic (ordinary or universal) kriging.</li>
+<li>
+<code><a href="reference/interp_raster_to_points.html">interp_raster_to_points()</a></code>: estimates the raster value at each point by the same methods, using valid cell centres as data. Crop the raster first when kriging, which scales poorly with the number of cells.</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="vector">Vector<a class="anchor" aria-label="anchor" href="#vector"></a>
+</h3>
+<ul>
+<li>
+<code><a href="reference/vector_zonal_stats.html">vector_zonal_stats()</a></code>: summarises the raster cells covered by each polygon with <code>exactextractr</code>, weighting partial cells by their covered fraction, and writes the polygons with the result attached.</li>
+<li>
+<code><a href="reference/vector_fix_geometry.html">vector_fix_geometry()</a></code>: reports invalid geometries and repairs them with <code><a href="https://r-spatial.github.io/sf/reference/valid.html" class="external-link">sf::st_make_valid()</a></code>.</li>
+<li>
+<code><a href="reference/vector_fill_missing.html">vector_fill_missing()</a></code>: iteratively fills missing attribute values from a summary of the neighbouring polygons. Polygons with no valued neighbour (e.g. islands) stay missing and trigger a warning.</li>
+<li>
+<code><a href="reference/vector_ring.html">vector_ring()</a></code>: returns, for each polygon, the band between its boundary and its buffer at a given distance, keeping attributes.</li>
+<li>
+<code><a href="reference/vector_reproject.html">vector_reproject()</a></code>: transforms a vector file to a new CRS with <code>ogr2ogr</code>, streaming features rather than loading them.</li>
+<li>
+<code><a href="reference/vector_line_density.html">vector_line_density()</a></code>: rasterises a line layer (roads, rivers, power lines) as total line length per cell or as density per km².</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="netcdf">NetCDF<a class="anchor" aria-label="anchor" href="#netcdf"></a>
+</h3>
+<ul>
+<li>
+<code><a href="reference/nc_time.html">nc_time()</a></code>: decodes the CF time axis to ISO 8601 strings with <code>CFtime</code>, honouring every CF calendar (including <code>noleap</code> and <code>360_day</code>) and absolute axes such as <code>"day as %Y%m%d.%f"</code>.</li>
+<li>
+<code><a href="reference/nc_clip.html">nc_clip()</a></code>: crops a gridded NetCDF variable to the bounding box of a polygon layer, by default masks cells outside the polygons, and writes compressed NetCDF-4. The grid must be regular.</li>
+<li>
+<code><a href="reference/nc_zonal_stats.html">nc_zonal_stats()</a></code>: summarises every polygon at every time step with <code>exactextractr</code> (partial cells weighted by covered fraction) and writes a CSV and a GeoPackage. Accepts several files on the same grid, stacked in order.</li>
+<li>
+<code><a href="reference/nc_zonal_stats_cdo.html">nc_zonal_stats_cdo()</a></code>: masks a NetCDF variable to the union of the polygons and computes one CDO field statistic per time step, area-weighted on lon-lat grids. Needs the <code>cdo</code> command-line tool.</li>
+<li>
+<code><a href="reference/nc_aggregate_time.html">nc_aggregate_time()</a></code>: summarises a variable over a time window (e.g. the maximum or the 99th percentile) for each file, writing a GeoTIFF and optionally a point layer. Missing values are ignored rather than set to zero.</li>
+<li>
+<code><a href="reference/nc_block_maxima.html">nc_block_maxima()</a></code>: aggregates a gridded time series into one layer per calendar year or month (maxima, minima, sums or means), from the decoded CF time axis. Incomplete blocks are kept, so drop them before fitting extremes.</li>
+<li>
+<code><a href="reference/nc_stations_to_grid.html">nc_stations_to_grid()</a></code>: converts a station-indexed NetCDF time series to a regular grid, averaging stations that fall in the same cell.</li>
+<li>
+<code><a href="reference/griddata_to_nc.html">griddata_to_nc()</a></code>: writes a <code>climate4R</code> grid object (lon, lat, time) to a CF NetCDF-4 file.</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="extremes-and-risk">Extremes and risk<a class="anchor" aria-label="anchor" href="#extremes-and-risk"></a>
+</h3>
+<ul>
+<li>
+<code><a href="reference/raster_return_levels.html">raster_return_levels()</a></code>: fits a stationary GEV distribution to the block maxima of every cell and writes one return-level raster per return period plus a diagnostics raster. Processing is block-wise, so global grids need no tiling.</li>
+<li>
+<code><a href="reference/hazard_damage_wind.html">hazard_damage_wind()</a></code>: converts wind speed into a damage fraction with the sigmoid impact function of Emanuel (2011), optionally multiplied by exposure. The default thresholds are the uncalibrated global defaults of Eberenz et al. (2021) for 1-minute sustained wind, which vary strongly between regions.</li>
+<li>
+<code><a href="reference/risk_ead.html">risk_ead()</a></code>: integrates return-period damage layers over annual exceedance probability, cell by cell, with the trapezoidal rule to give expected annual damage. No curve is fitted, and the tail treatment must be reported with the result.</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="hazard">Hazard<a class="anchor" aria-label="anchor" href="#hazard"></a>
+</h3>
+<ul>
+<li>
+<code><a href="reference/hazard_depth_velocity.html">hazard_depth_velocity()</a></code>: classifies flood depth and velocity into the six hazard classes (H1 to H6) of the Australian combined flood hazard curves, from vectors or rasters.</li>
+<li>
+<code><a href="reference/soil_green_ampt.html">soil_green_ampt()</a></code>: classifies clay, sand and silt rasters into USDA texture classes and writes the Green-Ampt hydraulic conductivity, suction head and effective porosity of Rawls et al. (1983).</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="helpers">Helpers<a class="anchor" aria-label="anchor" href="#helpers"></a>
+</h3>
+<ul>
+<li>
+<code><a href="reference/gdal_co.html">gdal_co()</a></code>: the default GeoTIFF creation options (DEFLATE, BigTIFF-safe, multi-threaded) used by every function that writes a raster. Limit threads with <code>options(rgeoproc.threads = 2)</code>.</li>
+</ul>
+</div>
+</div>
+<div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
