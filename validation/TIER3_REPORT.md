@@ -1,6 +1,6 @@
 # Tier 3 validation report: intercomparison with Itzï and LISFLOOD-FP
 
-Run between 2026-12-09 and 2026-12-11 with GRASS GIS 8.4.2 for `hazard_pluvial_flood()` (rgeoproc development version after 0.2.2), LISFLOOD-FP 8.3 (CPU inertial solver) and Itzï 26.6 on GRASS 8.5.0. Scripts are in this folder (`tier3_*.R`), summary tables in `results/`, and full outputs on the workstation in `/mnt/ssd2tb/rgeoproc/validation/tier3/`. The plan and acceptance criteria are in `../VALIDATION.md`.
+Run between 2026-12-09 and 2026-12-11 with GRASS GIS 8.4.2 for `hazard_pluvial_flood()` (rgeoproc development version after 0.2.2), LISFLOOD-FP 8.3 (CPU inertial solver) and Itzï 26.6 on GRASS 8.5.0. Scripts are in this folder (`tier3_*.R`), summary tables in `results/`, and full outputs on the workstation in `/mnt/ssd2tb/rgeoproc/validation/tier3/` (removed on 2026-12-11, see `../VALIDATION.md`). The plan and acceptance criteria are in `../VALIDATION.md`.
 
 ## Summary
 

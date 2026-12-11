@@ -1,6 +1,6 @@
 # Tier 1 validation report: analytical steady states
 
-Run on 2026-12-09 with GRASS GIS 8.4.2 on Ubuntu 26.04, rgeoproc development version after 0.2.2. Scripts are in this folder (`tier1_*.R`), summary tables in `results/`, and full outputs on the workstation in `/mnt/ssd2tb/rgeoproc/validation/tier1/`. The plan is in `../VALIDATION.md`.
+Run on 2026-12-09 with GRASS GIS 8.4.2 on Ubuntu 26.04, rgeoproc development version after 0.2.2. Scripts are in this folder (`tier1_*.R`), summary tables in `results/`, and full outputs on the workstation in `/mnt/ssd2tb/rgeoproc/validation/tier1/` (removed on 2026-12-11, see `../VALIDATION.md`). The plan is in `../VALIDATION.md`.
 
 ## Summary
 
