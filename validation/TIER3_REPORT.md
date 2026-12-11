@@ -36,6 +36,8 @@ The Tier 1 finding that closed depressions never become steady extends to their 
 
 SIMWE matches the hillslope sheet flow. In the channel it is 15 to 22 % too deep and its velocity about 21 % high, and lateral spreading onto the banks is missing. With the default `hmax` (a quarter of the cell size, 2.5 m at 10 m) diffusion never activates. A sweep (`tier3_vcatchment_diffusion.R`, `results/tier3_vcatchment_diffusion.txt`) shows that `hmax = 0.2` raises CSI from 0.75 to 0.94 but lowers outflow over rain from 1.08 to 0.85, and that a larger `diffusion_coeff` worsens both. No setting improves extent without losing mass. This goes to Tier 4.
 
+The lower CSI at n 0.1 (0.39 to 0.65) has the same cause. Rougher flow is deeper (0.40 to 0.56 m in the channel at 50 and 100 mm/h), and the references spread it sideways onto one to three bank cells on each side (0.19 to 0.33 m in the first bank cell). SIMWE keeps it in the two channel cells, which are 22 to 30 % too deep, and leaves the banks at 0.05 to 0.07 m. Hillslope depths agree (0.042 against 0.045 m at 50 mm/h). Lateral spreading driven by the water-surface gradient is the same missing physics as backwater, so the misses grow with depth: 46 cells at n 0.03 and 174 at n 0.1 (50 mm/h), 288 at n 0.1 and 100 mm/h.
+
 ### Monte Carlo spread is negligible
 
 On the V-catchment the spread over 10 seeds is under 0.001 in CSI and 0.0005 in outflow over rain, so Test 5 and Rimini were run with one seed per configuration.
