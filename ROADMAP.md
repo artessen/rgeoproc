@@ -302,6 +302,29 @@ Live tests run only with `RGEOPROC_NETWORK_TESTS=true`.
   comparison scripts, OpenStreetMap road extraction from Geofabrik
   extracts). Out of scope for a general geoprocessing package.
 
+## Future developments (not scheduled)
+
+- **Local inertial engine for
+  [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md).**
+  The validation (`validation/TIER3_REPORT.md`) showed that SIMWE has no
+  backwater, so it misses water ponded behind constrictions on valley
+  floors and urban terrain, and no SIMWE parameter fixes this. The
+  recommended route is the local inertial scheme of Bates et al. (2010,
+  <doi:10.1016/j.jhydrol.2010.03.027>), written in C++ through Rcpp and
+  offered as an `engine` argument beside SIMWE. It adds no external
+  dependency, so it stays CRAN-compatible. The Tier 3 cases are
+  ready-made validation, since LISFLOOD-FP uses the same scheme and
+  agreed with Itzï at CSI 0.99. SIMWE would remain the fast option for
+  freely draining terrain. Calling Itzï instead was considered and set
+  aside: it is GPL and a Python dependency, awkward on CRAN.
+- **Trace two SIMWE behaviours in the GRASS source (`r.sim.water`).**
+  Tier 4 (`validation/TIER4_REPORT.md`) found that `diffusion_coeff`
+  changes the mass balance (outflow over rain 1.08 against 1.00 for 0.8
+  against 3) even at the default `hmax`, where diffusion should be off,
+  and that `hmax` behaves as an on/off switch rather than a gradual
+  control. Both are inferred from the runs and not confirmed in the
+  code. Worth doing only if the SIMWE engine is developed further.
+
 ## Other planned work
 
 - Done in 0.2.0: legacy `f*()` aliases removed; vignette with the
