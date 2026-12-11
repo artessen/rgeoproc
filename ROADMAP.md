@@ -118,4 +118,4 @@ The steady state itself checks out. On a uniform 300 m plane (60 mm/h, n = 0.05,
 
 - Done in 0.2.0: legacy `f*()` aliases removed; vignette with the end-to-end, extremes-to-risk, country-extraction and urban/rural examples; GitHub Actions `R CMD check` on Linux, macOS and Windows; pkgdown site.
 - Done: validation of `hazard_pluvial_flood()` (section 4, plan in VALIDATION.md). Tier 1 (`validation/TIER1_REPORT.md`) led to four fixes in the development version. Tier 3 (`validation/TIER3_REPORT.md`) restricts its use to freely draining terrain. Tier 4 (`validation/TIER4_REPORT.md`) kept the defaults.
-- Open: consider CRAN submission once the API settles. This is a decision rather than a task, and needs a CRAN-compatible maintainer email.
+- CRAN: 0.2.2 was submitted in December 2026 and is in manual review. It predates the Tier 1 fixes and the validation section of `?hazard_pluvial_flood`, so once 0.2.2 is accepted, the next step is a 0.2.3 submission carrying both.
