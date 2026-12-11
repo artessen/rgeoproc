@@ -42,7 +42,8 @@
 <li>Default <code>nwalkers</code> counts valid DEM cells only. It counted NoData cells too, which on a clipped valley DEM (Environment Agency Test 5, 18 % valid) meant 5.5 times too many walkers and a run time of many hours.</li>
 <li>The steady-state flag no longer marks a run that used its full duration as steady.</li>
 <li>Documented that closed depressions never reach steady state and that open domain edges lose water through diffusion.</li>
-</ul></div>
+</ul><p>Validation against LISFLOOD-FP and Itzi (Tier 3, see <code>validation/TIER3_REPORT.md</code>): <code><a href="../reference/hazard_pluvial_flood.html">hazard_pluvial_flood()</a></code> meets the acceptance criteria only for steady flow on freely draining terrain (a tilted V-catchment at moderate rain and low roughness). It fails on a valley floor (Environment Agency Test 5) and on urban terrain (Rimini), because SIMWE has no backwater and misses water ponded upstream of a constriction. The help page now has a section “Validation and where to use it” that states where the function should and should not be used. A sensitivity study (Tier 4, <code>validation/TIER4_REPORT.md</code>) kept the defaults of <code>hmax</code>, <code>diffusion_coeff</code> and <code>nwalkers</code>, and found that the channel depth bias grows with finer resolution.</p>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.2" id="rgeoproc-022">rgeoproc 0.2.2<a class="anchor" aria-label="anchor" href="#rgeoproc-022"></a></h2>
 <ul><li>Every exported function has a runnable example, using small synthetic files shipped in <code>inst/extdata</code> (a DEM, districts, rain gauges, roads, a monthly NetCDF and annual wind maxima). Examples that need GRASS GIS, CDO or network access are not run.</li>

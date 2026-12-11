@@ -149,6 +149,7 @@
 <code>hmax</code> (0.1 to 0.5 times the cell size);</li>
 <li>grid resolution.</li>
 </ul><p>The defaults inherited from the R_raster script (1.5 and a quarter of the cell size) must be confirmed or changed on this evidence. Tier 3 input: with the default <code>hmax</code> diffusion never activates on a 10 m grid. On the V-catchment <code>hmax = 0.2</code> raises CSI from 0.75 to 0.94 but drops outflow over rain from 1.08 to 0.85, and a larger <code>diffusion_coeff</code> worsens both (<code>validation/results/tier3_vcatchment_diffusion.txt</code>). Tier 4 should not try to tune away the backwater limitation, which is structural.</p>
+<p><strong>Status (2026-12-11): done in slim form on the V-catchment, see <code>validation/TIER4_REPORT.md</code>.</strong> Defaults kept: <code>hmax</code> acts as a switch (no effect above the flow depth, extent gained below it at the cost of 15 to 45 % of the water), <code>diffusion_coeff</code> 1.5 likewise, and walker number has no effect from 5 to 50 per cell. Resolution matters: SIMWE’s channel depth bias grows from about +12 % at 20 m to +54 % at 5 m for a 20 m wide channel.</p>
 </div>
 <div class="section level2">
 <h2 id="practicalities">Practicalities<a class="anchor" aria-label="anchor" href="#practicalities"></a></h2>
@@ -161,7 +162,7 @@
 <li>
 <code>build/lisflood</code>: LISFLOOD-FP 8.3 (GPLv3; Zenodo <a href="doi:10.5281/zenodo.13121119" class="uri">doi:10.5281/zenodo.13121119</a>, source in <code>src/</code>), CPU build against the system compiler, NetCDF, OpenMP and libnuma (no CUDA). The source bundles LISFLOOD-FP’s own set-up of Environment Agency Test 5 (<code>tests/data/UoS/T06</code>), reusable for Tier 3.</li>
 <li>Smoke tests (<code>smoke/</code>): LISFLOOD-FP ran its T031 case with the CPU inertial (<code>acceleration</code>) solver. Itzï on a 1000 × 500 m plane (slope 0.01, n 0.03, 50 mm/h) reached steady state within 1 h 15 min, with outflow equal to rainfall to 0.005 % and mean depth 0.0235 m against 0.0233 m analytical. An Itzï open boundary (<code>bctype</code> 2) placed on an upslope edge injected water into the domain, so in Tier 3 open boundaries go on outlet cells only.</li>
-<li>Teardown after Tier 3: <code>rm -rf /mnt/ssd2tb/rgeoproc/validation/refmodels</code> removes all of it.</li>
+<li>Removed on 2026-12-11 after Tier 4, together with the Tier 3 outputs (<code>/mnt/ssd2tb/rgeoproc/validation/tier3</code>). The summary tables are in <code>validation/results/</code>. Rerunning the Tier 3 scripts needs the environment and the LISFLOOD-FP build rebuilt at the same path.</li>
 </ul></li>
 <li>
 <strong>Memory.</strong> Heavy runs go inside a memory-capped cgroup (<code>systemd-run --user --scope -p MemoryMax=...</code>), after measuring one bounded run first.</li>
