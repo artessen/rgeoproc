@@ -338,6 +338,8 @@ Live tests run only with `RGEOPROC_NETWORK_TESTS=true`.
   version. Tier 3 (`validation/TIER3_REPORT.md`) restricts its use to
   freely draining terrain. Tier 4 (`validation/TIER4_REPORT.md`) kept
   the defaults.
-- Open: consider CRAN submission once the API settles. This is a
-  decision rather than a task, and needs a CRAN-compatible maintainer
-  email.
+- CRAN: 0.2.2 was submitted in December 2026 and is in manual review. It
+  predates the Tier 1 fixes and the validation section of
+  [`?hazard_pluvial_flood`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md),
+  so once 0.2.2 is accepted, the next step is a 0.2.3 submission
+  carrying both.
