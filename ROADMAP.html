@@ -182,6 +182,13 @@
 <strong>Project-specific analysis</strong> (SPI histogram exploration, HCWI comparison scripts, OpenStreetMap road extraction from Geofabrik extracts). Out of scope for a general geoprocessing package.</li>
 </ul></div>
 <div class="section level2">
+<h2 id="future-developments-not-scheduled">Future developments (not scheduled)<a class="anchor" aria-label="anchor" href="#future-developments-not-scheduled"></a></h2>
+<ul><li>
+<strong>Local inertial engine for <code><a href="reference/hazard_pluvial_flood.html">hazard_pluvial_flood()</a></code>.</strong> The validation (<code>validation/TIER3_REPORT.md</code>) showed that SIMWE has no backwater, so it misses water ponded behind constrictions on valley floors and urban terrain, and no SIMWE parameter fixes this. The recommended route is the local inertial scheme of Bates et al. (2010, <a href="doi:10.1016/j.jhydrol.2010.03.027" class="uri">doi:10.1016/j.jhydrol.2010.03.027</a>), written in C++ through Rcpp and offered as an <code>engine</code> argument beside SIMWE. It adds no external dependency, so it stays CRAN-compatible. The Tier 3 cases are ready-made validation, since LISFLOOD-FP uses the same scheme and agreed with Itzï at CSI 0.99. SIMWE would remain the fast option for freely draining terrain. Calling Itzï instead was considered and set aside: it is GPL and a Python dependency, awkward on CRAN.</li>
+<li>
+<strong>Trace two SIMWE behaviours in the GRASS source (<code>r.sim.water</code>).</strong> Tier 4 (<code>validation/TIER4_REPORT.md</code>) found that <code>diffusion_coeff</code> changes the mass balance (outflow over rain 1.08 against 1.00 for 0.8 against 3) even at the default <code>hmax</code>, where diffusion should be off, and that <code>hmax</code> behaves as an on/off switch rather than a gradual control. Both are inferred from the runs and not confirmed in the code. Worth doing only if the SIMWE engine is developed further.</li>
+</ul></div>
+<div class="section level2">
 <h2 id="other-planned-work">Other planned work<a class="anchor" aria-label="anchor" href="#other-planned-work"></a></h2>
 <ul><li>Done in 0.2.0: legacy <code>f*()</code> aliases removed; vignette with the end-to-end, extremes-to-risk, country-extraction and urban/rural examples; GitHub Actions <code>R CMD check</code> on Linux, macOS and Windows; pkgdown site.</li>
 <li>Done: validation of <code><a href="reference/hazard_pluvial_flood.html">hazard_pluvial_flood()</a></code> (section 4, plan in VALIDATION.md). Tier 1 (<code>validation/TIER1_REPORT.md</code>) led to four fixes in the development version. Tier 3 (<code>validation/TIER3_REPORT.md</code>) restricts its use to freely draining terrain. Tier 4 (<code>validation/TIER4_REPORT.md</code>) kept the defaults.</li>

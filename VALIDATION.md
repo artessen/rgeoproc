@@ -214,8 +214,12 @@ channel depth bias grows from about +12 % at 20 m to +54 % at 5 m for a
     m against 0.0233 m analytical. An Itzï open boundary (`bctype` 2)
     placed on an upslope edge injected water into the domain, so in Tier
     3 open boundaries go on outlet cells only.
-  - Removed on 2026-12-11 after Tier 4, together with the Tier 3 outputs
-    (`/mnt/ssd2tb/rgeoproc/validation/tier3`). The summary tables are in
+  - Removed on 2026-12-11 after Tier 4, together with every validation
+    output on the SSD (`/mnt/ssd2tb/rgeoproc/` no longer exists: Tier 1,
+    Tier 3 and Tier 4 outputs and the Environment Agency benchmark data
+    in `ea_benchmark/`). The full-output paths quoted in the tier
+    reports are therefore historical. Rerunning Test 5 needs the
+    benchmark data downloaded again. The summary tables are in
     `validation/results/`. Rerunning the Tier 3 scripts needs the
     environment and the LISFLOOD-FP build rebuilt at the same path.
 - **Memory.** Heavy runs go inside a memory-capped cgroup
