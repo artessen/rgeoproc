@@ -190,6 +190,10 @@ compare_fields <- function(d_test,
   dt <- terra::values(d_test, mat = FALSE); dr <- terra::values(d_ref, mat = FALSE)
   vt <- terra::values(v_test, mat = FALSE); vr <- terra::values(v_ref, mat = FALSE)
   dt[is.na(dt)] <- 0; dr[is.na(dr)] <- 0; vt[is.na(vt)] <- 0; vr[is.na(vr)] <- 0
+  # Velocity only where the cell holds water: LISFLOOD-FP face velocities averaged to
+  # nearly dry cells (< 1 cm) reach thousands of m/s and would dominate the velocity
+  # and hazard metrics (Test 5: up to 3,053 m/s).
+  vt[dt < 0.01] <- 0; vr[dr < 0.01] <- 0
   if (!is.null(exclude)) {
     ex <- terra::values(exclude, mat = FALSE)
     keep <- is.na(ex) | ex <= 0
@@ -206,7 +210,10 @@ compare_fields <- function(d_test,
       csi = hits / (hits + fa + miss), hit_rate = hits / (hits + miss), far = fa / max(hits + fa, 1),
       depth_bias_m = mean(dt[both] - dr[both]), depth_rmse_m = sqrt(mean((dt[both] - dr[both])^2)),
       depth_rel_bias = sum(dt[deep] - dr[deep]) / sum(dr[deep]),
-      vel_bias_ms = mean(vt[both] - vr[both]), vel_rmse_ms = sqrt(mean((vt[both] - vr[both])^2)))
+      vel_bias_ms = mean(vt[both] - vr[both]), vel_rmse_ms = sqrt(mean((vt[both] - vr[both])^2)),
+      # Robust to the isolated spurious velocities of LISFLOOD-FP (shallow edge cells)
+      # and SIMWE (deep pits), which dominate the RMSE.
+      vel_medad_ms = stats::median(abs(vt[both] - vr[both])))
   }
   hz <- function(d, v) hazard_depth_velocity(d, v)
   ht <- hz(dt, vt); hr <- hz(dr, vr)

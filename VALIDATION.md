@@ -44,6 +44,8 @@ The Environment Agency benchmark of 2D hydraulic models (Néelz and Pender, 2013
 
 Run a full shallow-water model with the same DEM, roughness and constant rainfall excess until outflow equals inflow, and compare equilibrium fields.
 
+**Status (2026-12-11): done, see `validation/TIER3_REPORT.md`.** The two references agree (CSI 0.95 to 1.00). SIMWE meets the acceptance criteria only on the V-catchment at n 0.03 and 20 or 50 mm/h, and fails on Test 5 (CSI 0.13 to 0.20, depth −80 %) and Rimini (CSI 0.23 to 0.27). The main cause is the absence of backwater: water ponded upstream of a hydraulic control, on valley floors and flat urban terrain, is missed. Deviations from the design below: one seed per configuration on Test 5 and Rimini (seed spread on the V-catchment under 0.001 in CSI), n 0.03 only on the real terrains, and Rimini compared at fixed times (60 and 120 min) on the DTM averaged to 5 m, because it does not approach steady state and SIMWE at 2 m costs about 0.5 h of wall time per simulated minute. The spatially varying roughness field and the cross-section discharge metric were not run.
+
 **Reference models.** Both are open source:
 
 - **Itzï** (Courty et al., 2017, doi:10.5194/gmd-10-1835-2017). A 2D model built on GRASS GIS, so it reads the same GRASS location and inputs with no format conversion. Available on PyPI (version 25.4 at the time of writing).
@@ -88,7 +90,7 @@ One-at-a-time sensitivity of the steady fields to:
 - `hmax` (0.1 to 0.5 times the cell size);
 - grid resolution.
 
-The defaults inherited from the R_raster script (1.5 and a quarter of the cell size) must be confirmed or changed on this evidence.
+The defaults inherited from the R_raster script (1.5 and a quarter of the cell size) must be confirmed or changed on this evidence. Tier 3 input: with the default `hmax` diffusion never activates on a 10 m grid. On the V-catchment `hmax = 0.2` raises CSI from 0.75 to 0.94 but drops outflow over rain from 1.08 to 0.85, and a larger `diffusion_coeff` worsens both (`validation/results/tier3_vcatchment_diffusion.txt`). Tier 4 should not try to tune away the backwater limitation, which is structural.
 
 ## Practicalities
 

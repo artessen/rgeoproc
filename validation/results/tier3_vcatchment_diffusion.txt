@@ -1,0 +1,9 @@
+hmax 2.50 dc 1.5: CSI0.1 0.750 wet>0.1 154 (ref 196) relbias +0.037 Q/rain 1.076 chan 0.231 bank 0.023 haz_same 0.994
+hmax 0.20 dc 1.5: CSI0.1 0.942 wet>0.1 208 (ref 196) relbias +0.104 Q/rain 0.853 chan 0.228 bank 0.049 haz_same 0.994
+hmax 0.10 dc 1.5: CSI0.1 0.797 wet>0.1 246 (ref 196) relbias +0.118 Q/rain 0.757 chan 0.214 bank 0.090 haz_same 0.993
+hmax 0.05 dc 1.5: CSI0.1 0.748 wet>0.1 262 (ref 196) relbias +0.130 Q/rain 0.711 chan 0.203 bank 0.109 haz_same 0.992
+hmax 2.50 dc 5.0: CSI0.1 0.750 wet>0.1 154 (ref 196) relbias +0.064 Q/rain 0.805 chan 0.223 bank 0.054 haz_same 0.995
+hmax 0.20 dc 5.0: CSI0.1 0.647 wet>0.1 303 (ref 196) relbias +0.196 Q/rain 0.554 chan 0.212 bank 0.094 haz_same 0.990
+hmax 0.10 dc 5.0: CSI0.1 0.343 wet>0.1 572 (ref 196) relbias +0.422 Q/rain 0.416 chan 0.149 bank 0.133 haz_same 0.974
+hmax 0.05 dc 5.0: CSI0.1 0.335 wet>0.1 469 (ref 196) relbias +0.142 Q/rain 0.317 chan 0.121 bank 0.114 haz_same 0.990
+# Reference (LISFLOOD-FP / Itzi) at mid-length: channel 0.202 m, bank cell 0.070 m.
