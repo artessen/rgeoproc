@@ -101,7 +101,7 @@ The defaults inherited from the R_raster script (1.5 and a quarter of the cell s
   - `env/`: prefix conda environment (conda-forge) with Python 3.13 and GRASS 8.5.0, plus Itzï 26.6 from PyPI (GPL-2.0-or-later). The package cache is in `pkgs/` and `pipcache/`, not in `~/.miniconda3`. Commands run through `envrun.sh`, which sets `PATH`, `PROJ_DATA` and `GDAL_DATA` without activating the environment.
   - `build/lisflood`: LISFLOOD-FP 8.3 (GPLv3; Zenodo doi:10.5281/zenodo.13121119, source in `src/`), CPU build against the system compiler, NetCDF, OpenMP and libnuma (no CUDA). The source bundles LISFLOOD-FP's own set-up of Environment Agency Test 5 (`tests/data/UoS/T06`), reusable for Tier 3.
   - Smoke tests (`smoke/`): LISFLOOD-FP ran its T031 case with the CPU inertial (`acceleration`) solver. Itzï on a 1000 × 500 m plane (slope 0.01, n 0.03, 50 mm/h) reached steady state within 1 h 15 min, with outflow equal to rainfall to 0.005 % and mean depth 0.0235 m against 0.0233 m analytical. An Itzï open boundary (`bctype` 2) placed on an upslope edge injected water into the domain, so in Tier 3 open boundaries go on outlet cells only.
-  - Teardown after Tier 3: `rm -rf /mnt/ssd2tb/rgeoproc/validation/refmodels` removes all of it.
+  - Removed on 2026-12-11 after Tier 4, together with the Tier 3 outputs (`/mnt/ssd2tb/rgeoproc/validation/tier3`). The summary tables are in `validation/results/`. Rerunning the Tier 3 scripts needs the environment and the LISFLOOD-FP build rebuilt at the same path.
 - **Memory.** Heavy runs go inside a memory-capped cgroup (`systemd-run --user --scope -p MemoryMax=...`), after measuring one bounded run first.
 - **Effort.** Roughly:
   - Tier 1: 1 to 2 days.
