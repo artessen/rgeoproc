@@ -9,6 +9,8 @@ Changes to `hazard_pluvial_flood()` from the Tier 1 validation (see `validation/
 - The steady-state flag no longer marks a run that used its full duration as steady.
 - Documented that closed depressions never reach steady state and that open domain edges lose water through diffusion.
 
+Validation against LISFLOOD-FP and Itzi (Tier 3, see `validation/TIER3_REPORT.md`): `hazard_pluvial_flood()` meets the acceptance criteria only for steady flow on freely draining terrain (a tilted V-catchment at moderate rain and low roughness). It fails on a valley floor (Environment Agency Test 5) and on urban terrain (Rimini), because SIMWE has no backwater and misses water ponded upstream of a constriction. The help page now has a section "Validation and where to use it" that states where the function should and should not be used. A sensitivity study (Tier 4, `validation/TIER4_REPORT.md`) kept the defaults of `hmax`, `diffusion_coeff` and `nwalkers`, and found that the channel depth bias grows with finer resolution.
+
 # rgeoproc 0.2.2
 
 - Every exported function has a runnable example, using small synthetic files shipped in `inst/extdata` (a DEM, districts, rain gauges, roads, a monthly NetCDF and annual wind maxima). Examples that need GRASS GIS, CDO or network access are not run.

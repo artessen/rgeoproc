@@ -248,9 +248,36 @@ raster_depressions <- function(dem,
 #'
 #' SIMWE is a Monte Carlo method: results depend on the number of walkers and
 #' the random seed (set by `seed` for reproducibility). Runtime grows quickly
-#' with grid size. The function is tested on synthetic terrain but not yet
-#' validated against a reference flood simulation.
+#' with grid size: on real terrain at fine resolution it is slower than the
+#' inertial models it might screen for (Environment Agency Test 5 at 10 m:
+#' 4 to 8 h on 8 threads, against under 1 h for LISFLOOD-FP).
 #'
+#' @section Validation and where to use it:
+#' The function was compared with two inertial shallow-water models
+#' (LISFLOOD-FP 8.3 and Itzi 26.6), which agree with each other on every case
+#' (`validation/TIER3_REPORT.md` in the source repository).
+#'
+#' * **Use it** for steady sheet and channel flow on terrain that drains
+#'   freely: hillslopes and incised channels without closed depressions, flat
+#'   reaches or hydraulic controls downstream. On a tilted V-catchment at
+#'   Manning's n 0.03 and 20 or 50 mm/h it met all acceptance criteria
+#'   (critical success index at 0.1 m of 0.76 to 0.93, hazard class identical
+#'   in 99 % of wet cells), with channel depth about 15 to 20 % too high.
+#'   The channel bias depends on resolution: on the same terrain it was +12 to
+#'   +13 % with 20 m cells and +53 to +55 % with 5 m cells, so a finer grid
+#'   does not bring the result closer to an inertial model.
+#' * **Do not use it** on valley floors, floodplains, urban terrain or
+#'   anywhere water ponds or backs up. SIMWE moves water down the terrain
+#'   gradient and has no backwater, so water ponded upstream of a constriction
+#'   is missed: on the Test 5 valley it found 0.13 to 0.20 of the reference
+#'   flood extent at 0.1 m (depth about 80 % too low), and on an urban LiDAR
+#'   DTM (Rimini, 5 m) 0.23 to 0.27. Use an inertial model there, and
+#'   [raster_depressions()] for ponding in closed depressions.
+#' * Changing `hmax` or `diffusion_coeff` does not remove this limitation:
+#'   values that widen the flood extent also lose water through the domain
+#'   edges (sensitivity study in `validation/TIER4_REPORT.md`).
+#'
+
 #' @param dem Path to the DEM (projected CRS, metres).
 #' @param rain Rainfall intensity in mm/h: a number or a raster path.
 #' @param duration Upper bound of the run, in SIMWE minutes (as labelled by

@@ -92,6 +92,8 @@ One-at-a-time sensitivity of the steady fields to:
 
 The defaults inherited from the R_raster script (1.5 and a quarter of the cell size) must be confirmed or changed on this evidence. Tier 3 input: with the default `hmax` diffusion never activates on a 10 m grid. On the V-catchment `hmax = 0.2` raises CSI from 0.75 to 0.94 but drops outflow over rain from 1.08 to 0.85, and a larger `diffusion_coeff` worsens both (`validation/results/tier3_vcatchment_diffusion.txt`). Tier 4 should not try to tune away the backwater limitation, which is structural.
 
+**Status (2026-12-11): done in slim form on the V-catchment, see `validation/TIER4_REPORT.md`.** Defaults kept: `hmax` acts as a switch (no effect above the flow depth, extent gained below it at the cost of 15 to 45 % of the water), `diffusion_coeff` 1.5 likewise, and walker number has no effect from 5 to 50 per cell. Resolution matters: SIMWE's channel depth bias grows from about +12 % at 20 m to +54 % at 5 m for a 20 m wide channel.
+
 ## Practicalities
 
 - **Location.** Scripts go in `validation/` in this repository, excluded from the package build. Large outputs go to `/mnt/ssd2tb/rgeoproc/validation/`, not to the repository.
