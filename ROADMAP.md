@@ -241,8 +241,14 @@ is not a storm hydrograph, and it overestimates flooding for storms
 shorter than the time runoff takes to cross the area. It reports
 `steady_state` and warns when `duration` ends the run first. Its tests
 now check continuity and the Manning relation at steady state,
-reproducibility, zero runoff and the not-steady warning. Still open:
-validation against a reference flood simulation.
+reproducibility, zero runoff and the not-steady warning. Validation
+against reference flood simulations (Tier 3, December 2026,
+`validation/TIER3_REPORT.md`): the function passes only for steady flow
+on freely draining terrain and fails on valley floors and urban terrain,
+because SIMWE has no backwater. Its help page states where to use it. A
+slim Tier 4 sensitivity study on the V-catchment kept the `hmax`,
+`diffusion_coeff` and `nwalkers` defaults and found the channel depth
+bias grows with finer resolution.
 
 ## 5. WMS download
 
@@ -302,12 +308,13 @@ Live tests run only with `RGEOPROC_NETWORK_TESTS=true`.
   end-to-end, extremes-to-risk, country-extraction and urban/rural
   examples; GitHub Actions `R CMD check` on Linux, macOS and Windows;
   pkgdown site.
-- Open: validate
+- Done: validation of
   [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md)
-  against a reference flood simulation (section 4); the plan is in
-  VALIDATION.md. Tier 1 (analytical steady states) is done
-  (`validation/TIER1_REPORT.md`) and led to four fixes in the
-  development version.
+  (section 4, plan in VALIDATION.md). Tier 1
+  (`validation/TIER1_REPORT.md`) led to four fixes in the development
+  version. Tier 3 (`validation/TIER3_REPORT.md`) restricts its use to
+  freely draining terrain. Tier 4 (`validation/TIER4_REPORT.md`) kept
+  the defaults.
 - Open: consider CRAN submission once the API settles. This is a
   decision rather than a task, and needs a CRAN-compatible maintainer
   email.

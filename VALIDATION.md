@@ -180,6 +180,14 @@ worsens both (`validation/results/tier3_vcatchment_diffusion.txt`). Tier
 4 should not try to tune away the backwater limitation, which is
 structural.
 
+**Status (2026-12-11): done in slim form on the V-catchment, see
+`validation/TIER4_REPORT.md`.** Defaults kept: `hmax` acts as a switch
+(no effect above the flow depth, extent gained below it at the cost of
+15 to 45 % of the water), `diffusion_coeff` 1.5 likewise, and walker
+number has no effect from 5 to 50 per cell. Resolution matters: SIMWE’s
+channel depth bias grows from about +12 % at 20 m to +54 % at 5 m for a
+20 m wide channel.
+
 ## Practicalities
 
 - **Location.** Scripts go in `validation/` in this repository, excluded
@@ -206,9 +214,10 @@ structural.
     m against 0.0233 m analytical. An Itzï open boundary (`bctype` 2)
     placed on an upslope edge injected water into the domain, so in Tier
     3 open boundaries go on outlet cells only.
-  - Teardown after Tier 3:
-    `rm -rf /mnt/ssd2tb/rgeoproc/validation/refmodels` removes all of
-    it.
+  - Removed on 2026-12-11 after Tier 4, together with the Tier 3 outputs
+    (`/mnt/ssd2tb/rgeoproc/validation/tier3`). The summary tables are in
+    `validation/results/`. Rerunning the Tier 3 scripts needs the
+    environment and the LISFLOOD-FP build rebuilt at the same path.
 - **Memory.** Heavy runs go inside a memory-capped cgroup
   (`systemd-run --user --scope -p MemoryMax=...`), after measuring one
   bounded run first.
