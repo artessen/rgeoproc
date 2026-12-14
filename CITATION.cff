@@ -3,6 +3,14 @@ message: "If you use rgeoproc, please cite it using the metadata below."
 type: software
 title: "rgeoproc: Geoprocessing Utilities for Large Raster, Vector and NetCDF Files"
 version: "0.2.2"
+doi: "10.5281/zenodo.25186238"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25186238"
+    description: "Version DOI of v0.2.2"
+  - type: doi
+    value: "10.5281/zenodo.25186237"
+    description: "Concept DOI, resolves to the latest release"
 date-released: "2026-12-14"
 authors:
   - family-names: "Hrast Essenfelder"
