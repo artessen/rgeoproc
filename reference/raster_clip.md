@@ -105,6 +105,6 @@ terra::rast(out)
 #> resolution  : 100, 100  (x, y)
 #> extent      : 4000300, 4004700, 3000300, 3003700  (xmin, xmax, ymin, ymax)
 #> coord. ref. : ETRS89-extended / LAEA Europe (EPSG:3035)
-#> source      : file229042fbc6ab.tif
+#> source      : file240a4354478.tif
 #> name        : elevation
 ```
