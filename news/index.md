@@ -1,40 +1,5 @@
 # Changelog
 
-## rgeoproc (development version)
-
-Changes to
-[`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md)
-from the Tier 1 validation (see `validation/TIER1_REPORT.md`):
-
-- The outermost ring of cells was dropped (NULL slope derivatives);
-  `r.slope.aspect` now runs with `-e`.
-- Default `output_step` is now 1 minute: SIMWE does not write its final
-  state with time-series output, and a coarse interval missed the steady
-  state.
-- Default `nwalkers` is now 25 per cell; the GRASS default of 2 per cell
-  biased steady depth by about 7 %.
-- Default `nwalkers` counts valid DEM cells only. It counted NoData
-  cells too, which on a clipped valley DEM (Environment Agency Test 5,
-  18 % valid) meant 5.5 times too many walkers and a run time of many
-  hours.
-- The steady-state flag no longer marks a run that used its full
-  duration as steady.
-- Documented that closed depressions never reach steady state and that
-  open domain edges lose water through diffusion.
-
-Validation against LISFLOOD-FP and Itzi (Tier 3, see
-`validation/TIER3_REPORT.md`):
-[`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md)
-meets the acceptance criteria only for steady flow on freely draining
-terrain (a tilted V-catchment at moderate rain and low roughness). It
-fails on a valley floor (Environment Agency Test 5) and on urban terrain
-(Rimini), because SIMWE has no backwater and misses water ponded
-upstream of a constriction. The help page now has a section “Validation
-and where to use it” that states where the function should and should
-not be used. A sensitivity study (Tier 4, `validation/TIER4_REPORT.md`)
-kept the defaults of `hmax`, `diffusion_coeff` and `nwalkers`, and found
-that the channel depth bias grows with finer resolution.
-
 ## rgeoproc 0.2.2
 
 - Every exported function has a runnable example, using small synthetic

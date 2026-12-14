@@ -18,7 +18,7 @@ hazard_pluvial_flood(
   prefix = NULL,
   infiltration = NULL,
   manning = 0.1,
-  output_step = 1,
+  output_step = 10,
   nwalkers = NULL,
   diffusion_coeff = 1.5,
   hmax = NULL,
@@ -65,21 +65,13 @@ hazard_pluvial_flood(
 
 - output_step:
 
-  Interval, in SIMWE minutes, of the time series used for the maxima
-  (and written when `save_series = TRUE`). SIMWE does not write its
-  final state when writing a time series, so the last output can precede
-  the steady state by up to one interval: keep the default of 1. On a
-  test plane, a 5-minute interval read 65 % of the steady outflow.
+  Interval, in minutes, of the time series used for the maxima (and
+  written when `save_series = TRUE`).
 
 - nwalkers:
 
-  Number of walkers. Defaults to 25 per valid (non-NoData) DEM cell, so
-  a DEM with a large NoData area (e.g. a catchment clipped out of its
-  bounding box) does not get walkers for cells that carry no water. In
-  the Tier 1 validation (VALIDATION.md), the GRASS default of 2 per cell
-  overestimated steady depth by about 7 % with 5 % spread between seeds,
-  while 25 per cell stayed within about 2 % of the analytical depth. Run
-  time grows linearly with the number of walkers.
+  Number of walkers. Defaults to twice the number of cells (the GRASS
+  default); fewer walkers run faster with more noise.
 
 - diffusion_coeff, hmax:
 
@@ -151,17 +143,6 @@ state is reached; the result then carries `steady_state = TRUE`. If the
 run reaches `duration` first, a warning says that steady state was not
 confirmed: increase `duration`.
 
-- **Closed depressions never reach steady state.** Walkers that fall
-  into a pit never leave, so its depth keeps growing with `duration`,
-  past the spill level (in the validation, to 1.2 times the fill depth
-  after 480 SIMWE minutes, with a maximum twice the pit depth). On
-  terrain with closed depressions the run ends at `duration` with
-  `steady_state = FALSE`, and depths inside the depressions are not
-  meaningful. Use
-  [`raster_depressions()`](https://artessen.github.io/rgeoproc/reference/raster_depressions.md)
-  for the ponding depth (filled to the spill level) and read this
-  function's results outside them.
-
 ## Inputs and derived outputs
 
 Rainfall excess is computed as \\\max(rain - infiltration, 0)\\ in every
@@ -179,39 +160,8 @@ combined with
 
 SIMWE is a Monte Carlo method: results depend on the number of walkers
 and the random seed (set by `seed` for reproducibility). Runtime grows
-quickly with grid size: on real terrain at fine resolution it is slower
-than the inertial models it might screen for (Environment Agency Test 5
-at 10 m: 4 to 8 h on 8 threads, against under 1 h for LISFLOOD-FP).
-
-## Validation and where to use it
-
-The function was compared with two inertial shallow-water models
-(LISFLOOD-FP 8.3 and Itzi 26.6), which agree with each other on every
-case (`validation/TIER3_REPORT.md` in the source repository).
-
-- **Use it** for steady sheet and channel flow on terrain that drains
-  freely: hillslopes and incised channels without closed depressions,
-  flat reaches or hydraulic controls downstream. On a tilted V-catchment
-  at Manning's n 0.03 and 20 or 50 mm/h it met all acceptance criteria
-  (critical success index at 0.1 m of 0.76 to 0.93, hazard class
-  identical in 99 % of wet cells), with channel depth about 15 to 20 %
-  too high. The channel bias depends on resolution: on the same terrain
-  it was +12 to +13 % with 20 m cells and +53 to +55 % with 5 m cells,
-  so a finer grid does not bring the result closer to an inertial model.
-
-- **Do not use it** on valley floors, floodplains, urban terrain or
-  anywhere water ponds or backs up. SIMWE moves water down the terrain
-  gradient and has no backwater, so water ponded upstream of a
-  constriction is missed: on the Test 5 valley it found 0.13 to 0.20 of
-  the reference flood extent at 0.1 m (depth about 80 % too low), and on
-  an urban LiDAR DTM (Rimini, 5 m) 0.23 to 0.27. Use an inertial model
-  there, and
-  [`raster_depressions()`](https://artessen.github.io/rgeoproc/reference/raster_depressions.md)
-  for ponding in closed depressions.
-
-- Changing `hmax` or `diffusion_coeff` does not remove this limitation:
-  values that widen the flood extent also lose water through the domain
-  edges (sensitivity study in `validation/TIER4_REPORT.md`).
+quickly with grid size. The function is tested on synthetic terrain but
+not yet validated against a reference flood simulation.
 
 ## See also
 
