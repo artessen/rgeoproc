@@ -1,5 +1,7 @@
 # rgeoproc
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25186238.svg)](https://doi.org/10.5281/zenodo.25186238)
+
 File-to-file geoprocessing utilities for large raster, vector and NetCDF datasets in R.
 
 rgeoproc collects helpers for the routine steps of geospatial pipelines (clipping, aligning, reprojecting, mosaicking, rasterising, zonal statistics, NetCDF time handling) on files that may not fit in memory. Raster work is delegated to GDAL through `sf::gdal_utils()` and to `terra`, both of which stream data block by block. Every function reads from disk and writes to disk, returns the output path invisibly, writes compressed GeoTIFFs by default, and refuses to overwrite an existing file unless `overwrite = TRUE`.
@@ -132,6 +134,24 @@ rgeoproc replaces the R_raster script collection. The legacy names (`fRasterClip
 ## Development and local copies
 
 GitHub (`main` on https://github.com/artessen/rgeoproc) is the single source of truth. Work happens in one development clone, where code is edited, tested (`devtools::test()`, `R CMD check`) and committed, then pushed. Any other local copy, such as a backup mirror on an archive disk, is a read-only clone that is only ever updated with `git pull --ff-only` right after a push, and is never edited or pushed from. A refused fast-forward means a mirror was edited by mistake and must be inspected before anything is discarded. Machine-specific paths and commands are kept in an untracked local note, not in this repository.
+
+## Citation
+
+> Hrast Essenfelder, A. (2026). *rgeoproc: Geoprocessing Utilities for Large Raster, Vector and NetCDF Files* (Version v0.2.2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25186238
+
+```bibtex
+@software{HrastEssenfelder2026rgeoproc,
+  author    = {Hrast Essenfelder, Arthur},
+  title     = {{rgeoproc}: Geoprocessing Utilities for Large Raster, Vector and {NetCDF} Files},
+  version   = {v0.2.2},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25186238},
+  url       = {https://github.com/artessen/rgeoproc}
+}
+```
+
+Each release has its own DOI on Zenodo: cite the one of the release you used. The concept DOI https://doi.org/10.5281/zenodo.25186237 always resolves to the latest release.
 
 ## Licence
 
