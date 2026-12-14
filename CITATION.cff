@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use rgeoproc, please cite it using the metadata below."
+type: software
+title: "rgeoproc: Geoprocessing Utilities for Large Raster, Vector and NetCDF Files"
+version: "0.2.2"
+date-released: "2026-12-14"
+authors:
+  - family-names: "Hrast Essenfelder"
+    given-names: "Arthur"
+    orcid: "https://orcid.org/0000-0001-9396-6928"
+license: MIT
+url: "https://artessen.github.io/rgeoproc/"
+repository-code: "https://github.com/artessen/rgeoproc"
+abstract: >-
+  File-to-file geoprocessing helpers for large geospatial datasets in R.
+  Raster operations (clip, align, reproject, resample, mosaic, overlay,
+  reclassify, rasterise, gap filling, tiling) are delegated to GDAL through
+  sf and to terra, which process data block-wise without loading whole files
+  into memory. Vector helpers cover zonal statistics, geometry repair,
+  neighbourhood gap filling, buffer rings and line density. NetCDF helpers
+  cover clipping, zonal statistics, temporal aggregation, block maxima and CF
+  time decoding. Hazard and risk helpers fit per-cell generalised extreme
+  value distributions, apply damage functions and integrate expected annual
+  damage. Optional wrappers call GRASS GIS (watersheds, depressions,
+  surface-water flooding, contour interpolation) and CDO.
+keywords:
+  - R
+  - geoprocessing
+  - raster
+  - GDAL
+  - NetCDF
+  - GRASS GIS
+  - extreme value analysis
+  - flood hazard
+  - risk
