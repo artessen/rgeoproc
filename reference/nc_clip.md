@@ -87,7 +87,7 @@ terra::rast(out)
 #> resolution  : 0.5, 0.5  (x, y)
 #> extent      : 11, 13, 45, 47  (xmin, xmax, ymin, ymax)
 #> coord. ref. : lon/lat WGS 84 (CRS84) (OGC:CRS84)
-#> source      : file229033235c29.nc
+#> source      : file240a1df2451d.nc
 #> varname     : pr (monthly precipitation)
 #> names       : pr_1, pr_2, pr_3, pr_4, pr_5, pr_6, ...
 #> unit        : mm
