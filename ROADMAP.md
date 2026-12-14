@@ -241,14 +241,8 @@ is not a storm hydrograph, and it overestimates flooding for storms
 shorter than the time runoff takes to cross the area. It reports
 `steady_state` and warns when `duration` ends the run first. Its tests
 now check continuity and the Manning relation at steady state,
-reproducibility, zero runoff and the not-steady warning. Validation
-against reference flood simulations (Tier 3, December 2026,
-`validation/TIER3_REPORT.md`): the function passes only for steady flow
-on freely draining terrain and fails on valley floors and urban terrain,
-because SIMWE has no backwater. Its help page states where to use it. A
-slim Tier 4 sensitivity study on the V-catchment kept the `hmax`,
-`diffusion_coeff` and `nwalkers` defaults and found the channel depth
-bias grows with finer resolution.
+reproducibility, zero runoff and the not-steady warning. Still open:
+validation against a reference flood simulation.
 
 ## 5. WMS download
 
@@ -302,44 +296,16 @@ Live tests run only with `RGEOPROC_NETWORK_TESTS=true`.
   comparison scripts, OpenStreetMap road extraction from Geofabrik
   extracts). Out of scope for a general geoprocessing package.
 
-## Future developments (not scheduled)
-
-- **Local inertial engine for
-  [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md).**
-  The validation (`validation/TIER3_REPORT.md`) showed that SIMWE has no
-  backwater, so it misses water ponded behind constrictions on valley
-  floors and urban terrain, and no SIMWE parameter fixes this. The
-  recommended route is the local inertial scheme of Bates et al. (2010,
-  <doi:10.1016/j.jhydrol.2010.03.027>), written in C++ through Rcpp and
-  offered as an `engine` argument beside SIMWE. It adds no external
-  dependency, so it stays CRAN-compatible. The Tier 3 cases are
-  ready-made validation, since LISFLOOD-FP uses the same scheme and
-  agreed with Itzï at CSI 0.99. SIMWE would remain the fast option for
-  freely draining terrain. Calling Itzï instead was considered and set
-  aside: it is GPL and a Python dependency, awkward on CRAN.
-- **Trace two SIMWE behaviours in the GRASS source (`r.sim.water`).**
-  Tier 4 (`validation/TIER4_REPORT.md`) found that `diffusion_coeff`
-  changes the mass balance (outflow over rain 1.08 against 1.00 for 0.8
-  against 3) even at the default `hmax`, where diffusion should be off,
-  and that `hmax` behaves as an on/off switch rather than a gradual
-  control. Both are inferred from the runs and not confirmed in the
-  code. Worth doing only if the SIMWE engine is developed further.
-
 ## Other planned work
 
 - Done in 0.2.0: legacy `f*()` aliases removed; vignette with the
   end-to-end, extremes-to-risk, country-extraction and urban/rural
   examples; GitHub Actions `R CMD check` on Linux, macOS and Windows;
   pkgdown site.
-- Done: validation of
+- Open: validate
   [`hazard_pluvial_flood()`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md)
-  (section 4, plan in VALIDATION.md). Tier 1
-  (`validation/TIER1_REPORT.md`) led to four fixes in the development
-  version. Tier 3 (`validation/TIER3_REPORT.md`) restricts its use to
-  freely draining terrain. Tier 4 (`validation/TIER4_REPORT.md`) kept
-  the defaults.
-- CRAN: 0.2.2 was submitted in December 2026 and is in manual review. It
-  predates the Tier 1 fixes and the validation section of
-  [`?hazard_pluvial_flood`](https://artessen.github.io/rgeoproc/reference/hazard_pluvial_flood.md),
-  so once 0.2.2 is accepted, the next step is a 0.2.3 submission
-  carrying both.
+  against a reference flood simulation (section 4); the plan is in
+  VALIDATION.md.
+- Open: consider CRAN submission once the API settles. This is a
+  decision rather than a task, and needs a CRAN-compatible maintainer
+  email.

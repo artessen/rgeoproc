@@ -7,16 +7,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/artessen/rgeoproc/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/artessen/rgeoproc/blob/v0.2.2/DESCRIPTION)
 
 Hrast Essenfelder A (2026). *rgeoproc: Geoprocessing Utilities for Large
-Raster, Vector and 'NetCDF' Files*. R package version 0.2.2.9000,
+Raster, Vector and 'NetCDF' Files*. R package version 0.2.2,
 <https://github.com/artessen/rgeoproc>.
 
     @Manual{,
       title = {rgeoproc: Geoprocessing Utilities for Large Raster, Vector and 'NetCDF' Files},
       author = {Arthur {Hrast Essenfelder}},
       year = {2026},
-      note = {R package version 0.2.2.9000},
+      note = {R package version 0.2.2},
       url = {https://github.com/artessen/rgeoproc},
     }
