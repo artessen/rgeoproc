@@ -153,6 +153,10 @@ GitHub (`main` on https://github.com/artessen/rgeoproc) is the single source of 
 
 Each release has its own DOI on Zenodo: cite the one of the release you used. The concept DOI https://doi.org/10.5281/zenodo.25186237 always resolves to the latest release.
 
+## Acknowledgements
+
+The development of `rgeoproc` was assisted by Claude (Anthropic), see [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md).
+
 ## Licence
 
 MIT, see [LICENSE.md](LICENSE.md).
